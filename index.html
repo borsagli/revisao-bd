@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BD Revisão Relâmpago</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b0f1a;color:#e6e9f2;line-height:1.5}
+header{padding:20px;text-align:center}h1{margin:0;background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;color:transparent}
+nav{position:sticky;top:0;background:#0b0f1aee;display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:1px solid #26304d}
+nav button{flex:none;border:1px solid #26304d;background:#121829;color:#8a93b2;padding:8px 14px;border-radius:99px;font-weight:600}
+nav button.on{background:#7c5cff;color:#fff}
+main{max-width:900px;margin:auto;padding:14px}section{display:none}section.on{display:block}
+.c{background:#121829;border:1px solid #26304d;border-radius:14px;padding:14px 16px;margin:12px 0}
+pre{background:#060912;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;color:#cde}
+code{background:#1e2640;padding:1px 5px;border-radius:5px}
+.o{display:block;width:100%;text-align:left;margin:5px 0;padding:10px;border-radius:9px;border:1px solid #26304d;background:#1a2238;color:#e6e9f2;font-size:15px}
+.ok{background:#14532d!important}.no{background:#5b1515!important}.x{display:none;margin-top:8px;padding:8px 12px;border-left:3px solid #22d3ee;background:#0e2230}
+.n{background:#fffbea;color:#222;border-radius:10px;padding:12px;margin:10px 0}.n b{color:#7c2d12}
+#sc{position:sticky;top:52px;background:#7c5cff;padding:6px 12px;border-radius:10px;display:inline-block}
+</style></head><body><header><h1>BD · Revisão Relâmpago</h1><div>PetAnjos · estilo Profa. Jeanne</div></header>
+<nav><button class="on" onclick="t(0,this)">🎯 Como cobra</button><button onclick="t(1,this)">🧠 Simulado</button><button onclick="t(2,this)">📒 Caderno</button><button onclick="t(3,this)">✍️ Abertas</button><button onclick="t(4,this)">🛠 Correções</button></nav>
+<main>
+<section class="on">
+<div class="c">🎯 <b>V/F sobre uma DDL:</b> "A PK é composta? Quais atributos?", "Quantas restrições de integridade referencial (RI)?", "Quantas de domínio?", "O que faz o DEFAULT?"</div>
+<div class="c">✍️ <b>Pelo menos 1 questão aberta</b> ("não tem como escapar"): CREATE TABLE a partir de diagrama ou demanda, ALTER ou SELECT.</div>
+<div class="c">🧩 <b>Interpretação</b> ("vocês erram pela interpretação"): AND/OR, "por X" = GROUP BY, "acima de" = &gt;.</div>
+<div class="c">📊 <b>HAVING:</b> "depois do GROUP BY não pode aparecer WHERE".</div>
+<div class="c">🔗 <b>JOIN consulta→pet usa as 2 colunas</b> (pet_id E tut_id), "senão vira uma salada". FULL JOIN = LEFT UNION RIGHT.</div>
+<div class="c">🕳️ <b>NOT IN com NULL retorna vazio</b> (travou a aula dela), DISTINCT, subconsulta com AVG.</div>
+</section>
+<section><div id="sc">0/0</div><div id="q"></div></section>
+<section>
+<div class="n"><b>Ordem das cláusulas:</b> SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY</div>
+<div class="n"><b>Sublinguagens:</b><br>DDL: CREATE, ALTER, DROP, TRUNCATE<br>DML: INSERT, UPDATE, DELETE<br>DQL: SELECT</div>
+<div class="n"><b>Domínio</b> = valores válidos: tipo, tamanho, NULL/NOT NULL, CHECK, DEFAULT, ENUM. Toda coluna tem domínio. Domínio ≠ PK.</div>
+<div class="n"><b>RI:</b> cada FOREIGN KEY conta 1, mesmo sendo composta.<br><b>PK composta:</b> 2 ou mais colunas.</div>
+<div class="n"><b>Ações de FK:</b><br>CASCADE: propaga para os filhos.<br>SET NULL: o filho fica NULL (a coluna precisa aceitar NULL).<br>RESTRICT: bloqueia se tiver filho.</div>
+<div class="n"><b>DELETE x TRUNCATE x DROP:</b><br>DELETE: apaga linhas e aceita WHERE.<br>TRUNCATE: esvazia e mantém a estrutura.<br>DROP: apaga a tabela inteira.<br>UPDATE/DELETE sem WHERE afeta TODAS as linhas.</div>
+<div class="n"><b>Operadores:</b><br>AND vem antes de OR (use parênteses).<br>BETWEEN inclui as duas pontas.<br>LIKE: % = 0 ou mais caracteres, _ = exatamente 1.<br>IN = vários OR na MESMA coluna.</div>
+<div class="n"><b>NULL:</b><br>Use IS NULL, nunca = NULL.<br>COUNT(*) conta tudo; COUNT(col), SUM e AVG ignoram NULL.<br>NOT IN com NULL retorna vazio.</div>
+<div class="n"><b>ALTER:</b><br>ADD col tipo<br>MODIFY col tipo<br>CHANGE velha nova tipo<br>DROP COLUMN col<br>⚠ Repita NOT NULL/DEFAULT, senão eles somem.</div>
+<div class="n"><b>Agrupamento:</b><br>WHERE filtra linhas; HAVING filtra grupos (agregados).<br>Coluna não agregada no SELECT tem que estar no GROUP BY.</div>
+</section>
+<section>
+<div class="c"><b>1) DDL:</b> crie tb_consulta (PK composta com data, valor entre 150 e 300, FK composta para pet)
+<pre>CREATE TABLE tb_consulta (
+  con_petid INT, con_tutid INT, con_vetid INT,
+  con_data DATE NOT NULL DEFAULT (CURDATE()),
+  con_valor DECIMAL(10,2) NOT NULL,
+  CONSTRAINT pk_con PRIMARY KEY (con_petid,con_tutid,con_vetid,con_data),
+  CONSTRAINT ck_valor CHECK (con_valor BETWEEN 150 AND 300),
+  CONSTRAINT fk_con_pet FOREIGN KEY (con_petid,con_tutid)
+    REFERENCES tb_pet(pet_id,pet_tutid) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_con_vet FOREIGN KEY (con_vetid)
+    REFERENCES tb_veterinario(vet_id) ON DELETE RESTRICT);</pre></div>
+<div class="c"><b>2) Relatório:</b> pet, tutor, veterinário e valor das consultas de 2024
+<pre>SELECT p.pet_nome, t.tut_nome, v.vet_nome, c.con_valor
+FROM tb_consulta c
+INNER JOIN tb_pet p ON p.pet_id=c.con_petid AND p.pet_tutid=c.con_tutid
+INNER JOIN tb_tutor t ON t.tut_id=p.pet_tutid
+INNER JOIN tb_veterinario v ON v.vet_id=c.con_vetid
+WHERE c.con_data BETWEEN '2024-01-01' AND '2024-12-31'
+ORDER BY c.con_data DESC;</pre></div>
+<div class="c"><b>3) HAVING:</b> veterinários com média acima de 180
+<pre>SELECT v.vet_nome, COUNT(*) qtd, AVG(c.con_valor) media
+FROM tb_veterinario v INNER JOIN tb_consulta c ON c.con_vetid=v.vet_id
+GROUP BY v.vet_nome HAVING AVG(c.con_valor) > 180;</pre></div>
+<div class="c"><b>4) Raças sem pet</b>
+<pre>SELECT r.rac_descricao FROM tb_raca r
+LEFT JOIN tb_pet p ON p.pet_racid=r.rac_id
+WHERE p.pet_id IS NULL;</pre></div>
+<div class="c"><b>5) ALTER</b>
+<pre>ALTER TABLE tb_tutor CHANGE tut_whatsapp tut_telefone VARCHAR(15) NOT NULL DEFAULT 'Não informado';
+ALTER TABLE tb_pet ADD pet_sexo CHAR(5) NOT NULL, ADD CONSTRAINT ck_sexo CHECK (pet_sexo IN ('Macho','Fêmea'));
+ALTER TABLE tb_pet MODIFY pet_nome VARCHAR(50) NOT NULL;</pre></div>
+</section>
+<section>
+<div class="c">✘ <b>DQL 2.8:</b> o IN alternativo NÃO é equivalente. A pergunta usa 2 colunas (especialidade OU PUC).</div>
+<div class="c">✘ <b>DQL 2.10:</b> "independente do sexo" tira o peso do grupo das fêmeas:
+<pre>WHERE (pet_sexo='Fêmea' AND pet_racid=1) OR (pet_ultpeso>2300 AND pet_tutid IN (1,5))</pre></div>
+<div class="c">~ <b>DQL 3.4:</b> para "quantas", use COUNT(*).</div>
+<div class="c">✘ <b>DML:</b> onde o dado é nulo e a coluna tem padrão (telefone, data), use <code>DEFAULT</code>, não <code>''</code>. Faltou 1 consulta (são 6). Trocar o valor 100 por 150 está certo (CHECK 150–300).</div>
+<div class="c">⚠ <b>Arquivos 1 e 3:</b> acentos quebrados (Fﾃｪmea) violam o CHECK do sexo. Salve em UTF-8.</div>
+</section>
+</main>
+<script>
+const Q=[
+["PK da tb_pet (pet_id, pet_tutid) é composta.",["V","F"],0,"2 atributos = composta."],
+["tb_pet tem só 1 FK porque pet_racid aceita NULL.",["V","F"],1,"São 2: tutor e raça."],
+["con_tutid é FK direta para tb_tutor.",["V","F"],1,"(con_petid, con_tutid) formam UMA FK composta para tb_pet."],
+["tb_consulta tem quantas restrições de RI?",["1","2","3","4"],1,"fk_con_pet (composta) + fk_con_vet = 2."],
+["Domínio é só o CHECK.",["V","F"],1,"Tipo, tamanho, NOT NULL, CHECK e DEFAULT também são domínio."],
+["DELETE do tutor 2 (Bruce, com 3 consultas) remove quantas linhas no total?",["1","2","4","5"],3,"1 tutor + 1 pet + 3 consultas, tudo por CASCADE."],
+["DELETE de um vet que tem consultas (RESTRICT):",["Apaga tudo","Fica NULL","Erro"],2,"RESTRICT bloqueia."],
+["DELETE da raça 1 (ON DELETE SET NULL). O que acontece com a Lara?",["É apagada","pet_racid vira NULL","Erro"],1,"SET NULL."],
+["INSERT de consulta com valor 120 (CHECK 150–300):",["Insere","Erro"],1,"Viola o CHECK."],
+["WHERE sexo='Macho' OR idade<3 AND racid=2. Quem retorna? (Lara: 2 anos, raça 1)",["Bruce, Kalel","Kalel","Todos"],0,"AND vem antes do OR."],
+["WHERE AVG(con_valor)>200 com GROUP BY:",["Funciona","Erro, deve ser HAVING"],1,"Agregado só pode ser filtrado no HAVING."],
+["NOT IN (SELECT pet_racid ...) quando existe pet com raça NULL:",["Retorna as raças sem pet","Retorna vazio"],1,"NULL dentro do NOT IN zera o resultado."],
+["COUNT(*) e COUNT(pet_racid) com 4 pets, sendo 1 NULL:",["4,4","4,3","3,3"],1,"COUNT(col) ignora NULL."],
+["LIKE '_e%' pega quais nomes?",["Os que começam com e","Os que têm e na 2ª letra"],1,"_ = exatamente 1 caractere."],
+["BETWEEN 150 AND 250 inclui o 150?",["Sim","Não"],0,"É inclusivo."],
+["JOIN consulta→pet correto:",["ON petid=pet_id","ON petid=pet_id AND tutid=pet_tutid"],1,"FK composta usa as 2 colunas."],
+["FULL JOIN no MySQL:",["FULL JOIN","LEFT UNION RIGHT"],1,"\"Guardem como união.\""],
+["UPDATE tb_pet SET pet_idade=6; (sem WHERE)",["Erro","Altera todas as linhas"],1,"Sem WHERE = todas as linhas."],
+["Qual NÃO é DDL?",["CREATE","ALTER","UPDATE","DROP"],2,"UPDATE é DML."],
+["Qual apaga a ESTRUTURA da tabela?",["DELETE","TRUNCATE","DROP"],2,"DROP."],
+["WHERE col = NULL funciona?",["Sim","Não, use IS NULL"],1,"Nada é igual a NULL."],
+["CHANGE/MODIFY preservam NOT NULL/DEFAULT sem repetir?",["V","F"],1,"Redefinem a coluna inteira."]];
+let s=0,d=0;
+document.getElementById('q').innerHTML=Q.map((q,i)=>`<div class="c" data-a="${q[2]}"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="o" data-j="${j}">${o}</button>`).join('')}<div class="x">💡 ${q[3]}</div></div>`).join('');
+document.querySelectorAll('#q .c').forEach(c=>c.querySelectorAll('.o').forEach(b=>b.onclick=()=>{if(c.dataset.d)return;c.dataset.d=1;const a=+c.dataset.a;c.querySelectorAll('.o')[a].classList.add('ok');if(+b.dataset.j!=a)b.classList.add('no');else s++;d++;c.querySelector('.x').style.display='block';document.getElementById('sc').textContent=s+'/'+d}));
+function t(i,b){document.querySelectorAll('section').forEach((x,k)=>x.classList.toggle('on',k==i));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+</script></body></html>
