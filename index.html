@@ -1,18 +1,33 @@
 <!DOCTYPE html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BD Revisão Relâmpago</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0b0f1a;color:#e6e9f2;line-height:1.5}
-header{padding:20px;text-align:center}h1{margin:0;background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;color:transparent}
-nav{position:sticky;top:0;background:#0b0f1aee;display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:1px solid #26304d}
-nav button{flex:none;border:1px solid #26304d;background:#121829;color:#8a93b2;padding:8px 14px;border-radius:99px;font-weight:600}
-nav button.on{background:#7c5cff;color:#fff}
-main{max-width:900px;margin:auto;padding:14px}section{display:none}section.on{display:block}
-.c{background:#121829;border:1px solid #26304d;border-radius:14px;padding:14px 16px;margin:12px 0}
-pre{background:#060912;padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;color:#cde}
-code{background:#1e2640;padding:1px 5px;border-radius:5px}
-.o{display:block;width:100%;text-align:left;margin:5px 0;padding:10px;border-radius:9px;border:1px solid #26304d;background:#1a2238;color:#e6e9f2;font-size:15px}
-.ok{background:#14532d!important}.no{background:#5b1515!important}.x{display:none;margin-top:8px;padding:8px 12px;border-left:3px solid #22d3ee;background:#0e2230}
-.n{background:#fffbea;color:#222;border-radius:10px;padding:12px;margin:10px 0}.n b{color:#7c2d12}
-#sc{position:sticky;top:52px;background:#7c5cff;padding:6px 12px;border-radius:10px;display:inline-block}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap');
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#eef0ff;line-height:1.6;min-height:100vh;
+background:radial-gradient(900px 500px at 0% -10%,#7c3aed66,transparent 60%),radial-gradient(800px 500px at 100% 0%,#06b6d455,transparent 60%),radial-gradient(700px 500px at 50% 120%,#ec489955,transparent 60%),#070a14;background-attachment:fixed}
+header{padding:38px 20px 18px;text-align:center}
+h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#c4b5fd,#67e8f9,#f9a8d4);-webkit-background-clip:text;color:transparent}
+header div{color:#a5adcb;margin-top:6px}
+nav{position:sticky;top:0;z-index:9;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;justify-content:center;flex-wrap:wrap;backdrop-filter:blur(14px);background:#070a14aa;border-bottom:1px solid #ffffff14}
+nav button{flex:none;border:1px solid #ffffff1f;background:#ffffff0d;color:#c7cbe0;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s}
+nav button:hover{background:#ffffff1a;transform:translateY(-1px)}
+nav button.on{background:linear-gradient(135deg,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 6px 24px #8b5cf666}
+main{max-width:860px;margin:auto;padding:20px 16px 60px}
+section{display:none}section.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.c{background:linear-gradient(180deg,#ffffff10,#ffffff06);border:1px solid #ffffff1a;border-radius:22px;padding:20px 22px;margin:16px 0;backdrop-filter:blur(10px);box-shadow:0 10px 40px #0006;transition:.25s}
+.c:hover{border-color:#a78bfa66;transform:translateY(-2px)}
+pre{background:#05070ecc;padding:16px;border-radius:14px;overflow-x:auto;font:13px/1.6 'JetBrains Mono',monospace;color:#a5f3fc;border:1px solid #ffffff12;margin:12px 0 0}
+code{background:#8b5cf633;color:#ddd6fe;padding:2px 7px;border-radius:7px;font-family:'JetBrains Mono',monospace}
+.o{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 16px;border-radius:14px;border:1px solid #ffffff1f;background:#ffffff0a;color:#eef0ff;font-size:15px;cursor:pointer;transition:.2s;font-family:inherit}
+.o:hover{background:#8b5cf62a;border-color:#a78bfa;transform:translateX(4px)}
+.ok{background:linear-gradient(135deg,#16a34a,#15803d)!important;border-color:#4ade80!important}
+.no{background:linear-gradient(135deg,#dc2626,#991b1b)!important;border-color:#f87171!important}
+.x{display:none;margin-top:12px;padding:12px 16px;border-radius:14px;background:#06b6d41f;border:1px solid #22d3ee55}
+.n{background:linear-gradient(135deg,#fef9c3,#fde68a);color:#1f2937;border-radius:18px;padding:18px 20px;margin:14px 0;box-shadow:0 10px 30px #0005;transform:rotate(-.4deg);transition:.2s}
+.n:nth-child(even){background:linear-gradient(135deg,#fbcfe8,#f9a8d4);transform:rotate(.4deg)}
+.n:nth-child(3n){background:linear-gradient(135deg,#bae6fd,#7dd3fc)}
+.n:hover{transform:rotate(0) scale(1.02)}.n b{color:#4c1d95;font-size:16px}
+#sc{position:sticky;top:70px;z-index:5;background:linear-gradient(135deg,#8b5cf6,#ec4899);padding:10px 20px;border-radius:999px;font-weight:800;font-size:18px;box-shadow:0 8px 30px #ec489966;display:inline-block}
 </style></head><body><header><h1>BD · Revisão Relâmpago</h1><div>PetAnjos · estilo Profa. Jeanne</div></header>
 <nav><button class="on" onclick="t(0,this)">🎯 Como cobra</button><button onclick="t(1,this)">🧠 Simulado</button><button onclick="t(2,this)">📒 Caderno</button><button onclick="t(3,this)">✍️ Abertas</button><button onclick="t(4,this)">🛠 Correções</button></nav>
 <main>
