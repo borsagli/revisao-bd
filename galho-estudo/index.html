@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galho — estude Árvores AVL, ABP e Ordenação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b11;--ink:#eceef8;--mute:#8d92ab;--soft:#b9bdd3;
+  --v:#8b7bff;--c:#4de2ff;--m:#5eead4;--r:#ff6b9d;--a:#ffc46b;
+  --glass:rgba(255,255,255,.04);--ring:rgba(255,255,255,.08);
+  --f-head:'Sora','Plus Jakarta Sans',system-ui,sans-serif;
+  --f-body:'Manrope','Inter',system-ui,sans-serif;
+  --f-mono:ui-monospace,'JetBrains Mono',SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none}
+body::before{width:620px;height:620px;background:var(--v);top:-180px;left:-160px}
+body::after{width:560px;height:560px;background:#1fb6d4;bottom:-200px;right:-160px;opacity:.22}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-head);letter-spacing:-.025em;line-height:1.08}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+code{background:rgba(139,123,255,.14);color:#cfc8ff;padding:.12em .45em;border-radius:8px}
+b,strong{color:#fff;font-weight:700}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.grad{background:linear-gradient(100deg,var(--c),var(--v) 55%,var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* nav */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:4px;align-items:center;padding:6px;border-radius:999px;background:rgba(18,19,28,.62);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 0 0 1px var(--ring);max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav .logo{font-family:var(--f-head);font-weight:700;padding:6px 14px;font-size:14px;white-space:nowrap}
+nav .logo i{font-style:normal;color:var(--c)}
+nav a.l{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;padding:7px 13px;border-radius:999px;transition:.25s;white-space:nowrap}
+nav a.l:hover{color:#fff;background:rgba(255,255,255,.07)}
+nav a.l.on{color:#0a0b11;background:#fff}
+
+/* hero */
+.hero{min-height:100vh;display:grid;align-items:center;padding:130px 0 70px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--c)}
+.hero h1{font-size:clamp(44px,7vw,92px);font-weight:700;margin-bottom:26px}
+.hero p.lead{font-size:20px;color:var(--soft);max-width:540px;margin-bottom:36px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:600 14px var(--f-body);color:var(--ink);background:rgba(255,255,255,.07);border:0;padding:11px 20px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:inset 0 0 0 1px var(--ring);transition:transform .2s,background .25s,box-shadow .25s}
+.btn:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.pri{background:linear-gradient(120deg,var(--v),#5b8cff);color:#fff;box-shadow:0 8px 30px rgba(139,123,255,.45)}
+.btn.pri:hover{box-shadow:0 12px 40px rgba(139,123,255,.65);background:linear-gradient(120deg,#9a8cff,#6a98ff)}
+.btn.sm{padding:7px 14px;font-size:13px}
+.hero-art{position:relative;aspect-ratio:1;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.hero-art svg{width:100%;height:100%;overflow:visible}
+.hero-meta{display:flex;gap:34px;margin-top:46px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.hero-meta b{display:block;font:700 26px var(--f-head);color:#fff}
+
+/* sections */
+section{padding:110px 0;position:relative}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:6px 26px;align-items:end;margin-bottom:54px}
+.num{font:700 clamp(70px,10vw,130px)/0.8 var(--f-head);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.16);grid-row:span 2}
+.sec-head h2{font-size:clamp(32px,5vw,58px)}
+.sec-head p{color:var(--mute);max-width:560px;font-size:18px}
+.prose{max-width:680px}
+.prose p{margin-bottom:18px;color:var(--soft)}
+.prose h3{font-size:24px;margin:38px 0 12px}
+.split{display:grid;grid-template-columns:5fr 7fr;gap:60px;align-items:start}
+.split.rev{grid-template-columns:7fr 5fr}
+.sticky{position:sticky;top:100px}
+
+/* path */
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.step{padding:10px 34px 10px 0;position:relative}
+.step:nth-child(2){margin-top:46px}.step:nth-child(3){margin-top:92px}
+.step .n{font:700 14px var(--f-mono);color:var(--c);margin-bottom:14px;display:block}
+.step h3{font-size:25px;margin-bottom:10px}
+.step p{color:var(--mute);font-size:16px}
+
+/* glass panel (viewers) */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border-radius:32px;box-shadow:inset 0 0 0 1px var(--ring),0 40px 80px -30px rgba(0,0,0,.6);backdrop-filter:blur(12px);padding:22px;position:relative}
+.viewer{position:relative;min-height:300px;height:clamp(300px,44vw,430px);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,rgba(139,123,255,.12),transparent 70%)}
+.viewer.small{height:clamp(260px,34vw,340px)}
+.viewer svg{width:100%;height:100%;display:block}
+.viewer .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none;transition:opacity .3s}
+.edge{stroke:rgba(255,255,255,.25);stroke-width:2;stroke-linecap:round}
+.node circle{fill:#16182a;stroke:var(--m);stroke-width:2.5;transition:fill .3s,stroke .3s,filter .3s}
+.node text.k{fill:#fff;font:700 17px var(--f-head);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node text.f{font:700 11px var(--f-mono);text-anchor:middle;fill:var(--m);pointer-events:none}
+.node.bad circle{stroke:var(--r)}.node.bad text.f{fill:var(--r)}
+.node.warn circle{stroke:var(--a)}.node.warn text.f{fill:var(--a)}
+.node.nofb circle{stroke:var(--v)}
+.node.crit circle{fill:rgba(255,107,157,.25);stroke:var(--r);filter:drop-shadow(0 0 12px var(--r))}
+.node.new circle{fill:rgba(77,226,255,.22);stroke:var(--c);filter:drop-shadow(0 0 12px var(--c))}
+.node.vis circle{fill:rgba(139,123,255,.35);stroke:var(--v);filter:drop-shadow(0 0 12px var(--v))}
+.node.found circle{fill:rgba(94,234,212,.3);stroke:var(--m);filter:drop-shadow(0 0 14px var(--m))}
+.node.pivot circle{fill:rgba(255,196,107,.28);stroke:var(--a);filter:drop-shadow(0 0 12px var(--a))}
+.node{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+input[type=number],input[type=text]{font:600 15px var(--f-body);color:#fff;background:rgba(255,255,255,.06);border:0;border-radius:999px;padding:10px 18px;width:100px;outline:0;box-shadow:inset 0 0 0 1px var(--ring);transition:.25s}
+input[type=text]{width:210px}
+input:focus{box-shadow:inset 0 0 0 1.5px var(--v),0 0 0 5px rgba(139,123,255,.15)}
+input[type=range]{accent-color:var(--v);width:120px}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);cursor:pointer}
+label.chk input{accent-color:var(--v);width:17px;height:17px}
+select{font:600 14px var(--f-body);color:#fff;background:#1a1c2c;border:0;border-radius:999px;padding:9px 14px;box-shadow:inset 0 0 0 1px var(--ring)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font:600 12.5px var(--f-body);color:var(--soft);background:rgba(255,255,255,.05);border:0;padding:7px 14px;border-radius:999px;cursor:pointer;transition:.25s;box-shadow:inset 0 0 0 1px var(--ring)}
+.chip:hover{color:#fff;background:rgba(139,123,255,.25)}
+.stats{display:flex;gap:28px;margin-top:20px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font:700 22px var(--f-head);color:#fff}
+.log{margin-top:18px;max-height:210px;overflow:auto;font-size:14.5px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;padding-right:6px}
+.log div{padding-left:16px;position:relative;color:var(--soft);animation:slide .4s both}
+.log div::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--v)}
+.log .bad::before{background:var(--r)}.log .ok::before{background:var(--m)}.log .rot::before{background:var(--a)}
+.log .bad{color:#ffc0d6}.log .ok{color:#b8f5ea}.log .rot{color:#ffe2b0}
+@keyframes slide{from{opacity:0;transform:translateX(-10px)}}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tab{font:700 14px var(--f-body);color:var(--mute);background:none;border:0;padding:10px 20px;border-radius:999px;cursor:pointer;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:#fff;color:#0a0b11}
+.tabpane{display:none}.tabpane.on{display:block;animation:slide .5s both}
+.rule{font:600 15px var(--f-mono);padding:14px 18px;border-radius:18px;background:rgba(139,123,255,.1);color:#d7d1ff;margin:16px 0}
+.rtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.rtable th{font:700 11px var(--f-body);text-transform:uppercase;letter-spacing:.14em;color:var(--mute);text-align:left;padding:10px 12px}
+.rtable td{padding:12px;border-top:1px solid var(--ring);color:var(--soft)}
+.rtable td:first-child{font-weight:700;color:#fff}
+.rtable tr{transition:background .2s}.rtable tbody tr:hover{background:rgba(255,255,255,.03)}
+.pill{display:inline-block;font:700 11px var(--f-mono);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--soft)}
+.pill.g{background:rgba(94,234,212,.15);color:var(--m)}.pill.r{background:rgba(255,107,157,.15);color:var(--r)}.pill.a{background:rgba(255,196,107,.15);color:var(--a)}
+
+.callout{padding:20px 24px;border-radius:22px;background:linear-gradient(120deg,rgba(255,196,107,.12),rgba(255,107,157,.06));margin:24px 0;color:#ffe9c4;font-size:16px}
+.callout b{color:#ffd48f}
+.callout.blue{background:linear-gradient(120deg,rgba(77,226,255,.12),rgba(139,123,255,.08));color:#d4f6ff}.callout.blue b{color:#8eeaff}
+pre{background:rgba(0,0,0,.35);padding:20px 24px;border-radius:20px;overflow:auto;font:14px/1.65 var(--f-mono);color:#d6dafd;margin:16px 0;box-shadow:inset 0 0 0 1px var(--ring)}
+.cm{color:#6b708a}.kw{color:#c3a6ff}.ty{color:#4de2ff}
+
+/* sorting */
+.bars{height:300px;display:flex;align-items:flex-end;gap:6px;padding-top:30px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bv{font:700 12px var(--f-mono);color:var(--soft);margin-bottom:6px}
+.bb{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#5b5f86,#3a3d5c);transition:height .35s cubic-bezier(.3,1.3,.5,1),background .25s,transform .25s}
+.bw.hi .bb{background:linear-gradient(180deg,var(--c),#2a8fb3);transform:translateY(-8px)}
+.bw.sw .bb{background:linear-gradient(180deg,var(--r),#b03a68);transform:translateY(-8px)}
+.bw.dn .bb{background:linear-gradient(180deg,var(--m),#2b8c7e)}
+.bw.out{opacity:.3}
+.note{min-height:30px;margin-top:14px;color:var(--soft);font-size:15px}
+.cnt{display:flex;gap:34px;margin-top:6px}
+.cnt b{font:700 28px var(--f-head);display:block;color:#fff}.cnt span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.bench{display:grid;gap:12px;margin-top:20px}
+.brow{display:grid;grid-template-columns:90px 1fr 70px;gap:14px;align-items:center;font-size:14px}
+.brow i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--v),var(--c));transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.rv.in .brow i{transform:scaleX(1)}
+
+/* quiz */
+.qwrap{max-width:820px;margin-left:auto}
+.q{margin-bottom:46px}
+.q h3{font-size:21px;font-family:var(--f-body);font-weight:700;letter-spacing:0;line-height:1.4;margin-bottom:16px}
+.q .qn{font:700 12px var(--f-mono);color:var(--c);display:block;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;font:500 15.5px var(--f-body);color:var(--soft);background:rgba(255,255,255,.035);border:0;padding:13px 18px;border-radius:16px;margin-bottom:8px;cursor:pointer;transition:.25s;box-shadow:inset 0 0 0 1px var(--ring)}
+.opt:hover:not([disabled]){background:rgba(139,123,255,.16);color:#fff;transform:translateX(5px)}
+.opt.ok{background:rgba(94,234,212,.16);color:#c9fbf2;box-shadow:inset 0 0 0 1.5px var(--m)}
+.opt.no{background:rgba(255,107,157,.14);color:#ffc7da;box-shadow:inset 0 0 0 1.5px var(--r)}
+.exp{display:none;margin-top:10px;padding:14px 18px;border-radius:16px;background:rgba(77,226,255,.08);color:#cdf4ff;font-size:15px}
+.exp.on{display:block;animation:slide .4s both}
+.score{position:sticky;bottom:20px;margin-left:auto;width:max-content;padding:10px 22px;border-radius:999px;background:rgba(18,19,28,.8);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px var(--ring);font:700 14px var(--f-head)}
+
+details{border-top:1px solid var(--ring);padding:18px 0}
+details:last-child{border-bottom:1px solid var(--ring)}
+summary{cursor:pointer;font:700 18px var(--f-head);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;transition:color .2s}
+summary:hover{color:var(--c)}
+summary::after{content:"+";font-size:26px;color:var(--c);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details .ans{padding-top:14px;color:var(--soft);font-size:16px}
+details .ans p{margin-bottom:10px}
+
+/* videos */
+.vids{display:grid;gap:0}
+.vid{display:grid;grid-template-columns:70px 1fr auto;gap:20px;align-items:center;padding:24px 8px;border-top:1px solid var(--ring);text-decoration:none;transition:.3s;border-radius:20px}
+.vid:last-child{border-bottom:1px solid var(--ring)}
+.vid:hover{background:rgba(255,255,255,.04);padding-left:22px}
+.vid .vn{font:700 34px var(--f-head);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.3)}
+.vid h3{font-size:19px;margin-bottom:4px}.vid p{color:var(--mute);font-size:14.5px}
+.vid .go{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,107,157,.16);color:var(--r);font-size:15px;transition:.3s}
+.vid:hover .go{background:var(--r);color:#fff;transform:scale(1.1)}
+
+/* checklist */
+.checks{columns:2;column-gap:60px}
+.ck{display:flex;gap:14px;align-items:flex-start;padding:8px 0;cursor:pointer;break-inside:avoid;color:var(--soft);font-size:16px;transition:.2s}
+.ck input{display:none}
+.ck i{flex:none;width:22px;height:22px;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25);margin-top:3px;transition:.25s;display:grid;place-items:center;font-style:normal;font-size:13px;color:transparent}
+.ck input:checked+i{background:var(--m);box-shadow:none;color:#06201b}
+.ck input:checked~span{color:var(--mute);text-decoration:line-through}
+.tier{font:700 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;margin:34px 0 8px;color:var(--a);break-after:avoid}
+.progress{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:22px 0 10px;max-width:420px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--m));transition:width .5s}
+footer{padding:60px 0 90px;text-align:center;color:var(--mute);font-size:14px}
+
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .hero .wrap,.split,.split.rev,.path{grid-template-columns:1fr}
+  .hero-art{max-width:340px;margin:0 auto}
+  .step:nth-child(n){margin-top:30px}
+  .sticky{position:static}
+  .checks{columns:1}
+  .sec-head{grid-template-columns:1fr}.num{grid-row:auto}
+  section{padding:80px 0}
+  .vid{grid-template-columns:48px 1fr 40px;gap:12px}
+  input[type=text]{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <span class="logo"><i>◆</i> Galho</span>
+  <a class="l" href="#trilha">Comece aqui</a>
+  <a class="l" href="#avl">AVL</a>
+  <a class="l" href="#rotacoes">Rotações</a>
+  <a class="l" href="#simulador">Simulador</a>
+  <a class="l" href="#abp">ABP</a>
+  <a class="l" href="#ordenacao">Ordenação</a>
+  <a class="l" href="#quiz">Quiz</a>
+  <a class="l" href="#revisao">Revisão</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Algoritmos e Estruturas de Dados</div>
+      <h1>Árvores AVL,<br><span class="grad">sem mistério.</span></h1>
+      <p class="lead">Do zero até a prova. Você vai ver as árvores se equilibrando na sua frente, passo a passo, e treinar até virar automático.</p>
+      <div class="btns">
+        <a class="btn pri" href="#trilha">Começar a estudar →</a>
+        <a class="btn" href="#simulador">Ir direto ao simulador</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>4</b>rotações</div>
+        <div><b>5</b>ordenações</div>
+        <div><b>12</b>questões</div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4de2ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs>
+        <g stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none">
+          <path d="M200 70 120 160M200 70 280 160M120 160 70 255M120 160 170 255M280 160 230 255M280 160 330 255M70 255 40 335M170 255 195 335"/>
+        </g>
+        <g font-family="Sora" font-weight="700" font-size="22" text-anchor="middle" fill="#fff">
+          <circle cx="200" cy="70" r="36" fill="url(#hg)"/><text x="200" y="78">30</text>
+          <circle cx="120" cy="160" r="30" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="120" y="168">20</text>
+          <circle cx="280" cy="160" r="30" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="280" y="168">40</text>
+          <circle cx="70" cy="255" r="26" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="70" y="263" font-size="19">10</text>
+          <circle cx="170" cy="255" r="26" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="170" y="263" font-size="19">25</text>
+          <circle cx="230" cy="255" r="26" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="230" y="263" font-size="19">35</text>
+          <circle cx="330" cy="255" r="26" fill="#1b1d33" stroke="#5eead4" stroke-width="3"/><text x="330" y="263" font-size="19">50</text>
+          <circle cx="40" cy="335" r="20" fill="#1b1d33" stroke="#ff6b9d" stroke-width="3" stroke-dasharray="4 4"/>
+          <circle cx="195" cy="335" r="20" fill="#1b1d33" stroke="#ff6b9d" stroke-width="3" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- TRILHA -->
+<section id="trilha">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">00</div><h2>Sua trilha até amanhã</h2><p>A ordem importa. Cada passo se apoia no anterior, então não pule.</p></div>
+    <div class="path rv">
+      <div class="step"><span class="n">PASSO 01</span><h3>Árvore binária de busca</h3><p>Menores à esquerda, maiores à direita. Com essa regra, buscar vira uma "pergunta de sim ou não" a cada nó.</p></div>
+      <div class="step"><span class="n">PASSO 02</span><h3>O problema da árvore torta</h3><p>Se você inserir 10, 20, 30, 40… a árvore vira uma fila e a busca fica lenta. A AVL existe para impedir isso.</p></div>
+      <div class="step"><span class="n">PASSO 03</span><h3>Fator de balanceamento + rotações</h3><p>Um número por nó avisa quando está torto. Quatro movimentos, as rotações, endireitam tudo.</p></div>
+    </div>
+    <div class="callout blue rv" style="margin-top:70px;max-width:760px"><b>Dica de ouro para a prova:</b> o que mais cai é (1) montar uma AVL inserindo uma lista de números, (2) identificar qual rotação usar, (3) fazer testes de mesa de ordenação e (4) escrever os percursos de uma árvore. O resto é bônus.</div>
+  </div>
+</section>
+
+<!-- AVL -->
+<section id="avl">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">01</div><h2>O que é uma AVL?</h2><p>Uma árvore de busca que se arruma sozinha para nunca ficar torta.</p></div>
+    <div class="split">
+      <div class="prose rv">
+        <p>Imagine uma <b>gangorra</b>. Se um lado fica muito mais pesado que o outro, ela cai. Em cada nó da árvore existe uma gangorra: o lado esquerdo (subárvore esquerda) e o lado direito. A AVL exige que as duas alturas nunca difiram em <b>mais de 1</b>.</p>
+        <h3>Fator de balanceamento (FB)</h3>
+        <div class="rule">FB = altura(esquerda) − altura(direita)</div>
+        <p>Os únicos valores permitidos são <span class="pill g">−1</span> <span class="pill g">0</span> <span class="pill g">+1</span>. Se algum nó chegar a <span class="pill r">+2</span> ou <span class="pill r">−2</span>, a árvore precisa de rotação.</p>
+        <p><b>FB positivo</b> = pende para a esquerda. <b>FB negativo</b> = pende para a direita.</p>
+        <h3>Por que isso importa?</h3>
+        <p>Árvore torta: buscar custa até <code>n</code> passos. Árvore AVL: custa sempre <code>log n</code>. Com 1 milhão de nós, é 1.000.000 contra ~20 passos.</p>
+        <div class="callout"><b>Atenção à altura!</b> Na apostila a altura conta <b>arestas</b> (folha = 0, árvore vazia = −1). Na lista de exercícios conta <b>níveis</b> (folha = 1, vazia = 0). O FB dá o mesmo resultado nos dois casos, então não se assuste.</div>
+      </div>
+      <div class="sticky rv">
+        <div class="glass">
+          <div class="viewer small" id="fbViewer"></div>
+          <div class="log" id="fbNote" style="max-height:none"></div>
+          <div class="bar"><button class="btn sm" id="fbBreak">Inserir 5 e quebrar o equilíbrio</button><button class="btn sm" id="fbReset">Reiniciar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="prose rv" style="margin-top:60px">
+      <h3>As regras que a prova cobra</h3>
+      <p>• O <b>nó crítico</b> é o desbalanceado mais fundo, olhando no caminho de volta até a raiz.<br>
+         • Rotações <b>nunca</b> estragam a ordem: o percurso em-ordem continua crescente.<br>
+         • <b>Inserção</b>: no máximo 1 rotação (simples ou dupla).<br>
+         • <b>Remoção</b>: pode precisar de várias rotações em cascata, até O(log n).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROTAÇÕES -->
+<section id="rotacoes">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">02</div><h2>As 4 rotações</h2><p>Só existem quatro casos. Descubra o caso olhando o <b>sinal do nó</b> e o <b>sinal do filho</b>.</p></div>
+    <div class="split rev">
+      <div class="glass rv">
+        <div class="viewer small" id="rotViewer"></div>
+        <div class="log" id="rotLog"></div>
+        <div class="bar"><button class="btn pri" id="rotPlay">▶ Reproduzir</button></div>
+      </div>
+      <div class="rv">
+        <div class="tabs" id="rotTabs">
+          <button class="tab on" data-r="0">RSD · esq-esq</button>
+          <button class="tab" data-r="1">RSE · dir-dir</button>
+          <button class="tab" data-r="2">RDD · esq-dir</button>
+          <button class="tab" data-r="3">RDE · dir-esq</button>
+        </div>
+        <div id="rotPanes">
+          <div class="tabpane on prose">
+            <h3>Rotação simples à direita (RSD / LL)</h3>
+            <p>Inserir <b>30, 20, 10</b>: a árvore vira uma "escada" para a esquerda. O nó 30 fica com <span class="pill r">FB +2</span> e o filho 20 com <span class="pill">+1</span>. Mesmo sinal → rotação simples.</p>
+            <p><b>Como fazer:</b> o filho esquerdo (20) sobe e vira a nova raiz. O nó antigo (30) desce para a direita dele. Se o 20 tinha um filho direito, ele vira filho esquerdo do 30.</p>
+          </div>
+          <div class="tabpane prose">
+            <h3>Rotação simples à esquerda (RSE / RR)</h3>
+            <p>Inserir <b>10, 20, 30</b>: escada para a direita. O nó 10 fica com <span class="pill r">FB −2</span> e o filho 20 com <span class="pill">−1</span>. Mesmo sinal → rotação simples.</p>
+            <p><b>Como fazer:</b> o filho direito (20) sobe. O nó antigo (10) desce para a esquerda dele. O filho esquerdo do 20, se existir, vira filho direito do 10. É o espelho da RSD.</p>
+          </div>
+          <div class="tabpane prose">
+            <h3>Rotação dupla à direita (RDD / LR)</h3>
+            <p>Inserir <b>30, 10, 20</b>: o 20 entra "em zigue-zague". O nó 30 tem <span class="pill r">FB +2</span> e o filho 10 tem <span class="pill">−1</span>. Sinais <b>opostos</b> → rotação dupla.</p>
+            <p><b>Como fazer, em dois passos:</b> 1º, RSE no filho (10) para "esticar" o zigue-zague numa escada. 2º, RSD no nó crítico (30). Resultado: o 20 vira a raiz.</p>
+          </div>
+          <div class="tabpane prose">
+            <h3>Rotação dupla à esquerda (RDE / RL)</h3>
+            <p>Inserir <b>10, 30, 20</b>: zigue-zague para o outro lado. O nó 10 tem <span class="pill r">FB −2</span> e o filho 30 tem <span class="pill">+1</span>. Sinais opostos → dupla.</p>
+            <p><b>Como fazer:</b> 1º, RSD no filho (30). 2º, RSE no nó crítico (10). O 20 vira a raiz.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose rv" style="margin-top:70px;max-width:900px">
+      <h3>Tabela de decisão (decore esta)</h3>
+      <table class="rtable">
+        <thead><tr><th>Nó crítico</th><th>Filho</th><th>Rotação</th><th>Resumo</th></tr></thead>
+        <tbody>
+          <tr><td>+2</td><td>+1 ou 0</td><td><span class="pill g">RSD</span></td><td>Sobe o filho esquerdo</td></tr>
+          <tr><td>−2</td><td>−1 ou 0</td><td><span class="pill g">RSE</span></td><td>Sobe o filho direito</td></tr>
+          <tr><td>+2</td><td>−1</td><td><span class="pill a">RDD</span></td><td>RSE no filho, depois RSD no nó</td></tr>
+          <tr><td>−2</td><td>+1</td><td><span class="pill a">RDE</span></td><td>RSD no filho, depois RSE no nó</td></tr>
+        </tbody>
+      </table>
+      <div class="callout blue"><b>Macete:</b> sinais iguais = simples; sinais diferentes = dupla. Na dúvida, desenhe os três nós em linha reta (simples) ou em "cotovelo" (dupla). O valor do meio sempre vira a raiz.</div>
+      <div class="callout"><b>Pegadinha (só na remoção):</b> se o filho tiver FB = 0, use <b>rotação simples</b>. Na inserção, o filho nunca tem FB 0 num nó crítico.</div>
+      <h3>Em código C# (rotação simples)</h3>
+<pre><span class="cm">// RSD: o filho esquerdo sobe</span>
+<span class="ty">No</span> RotacaoDireita(<span class="ty">No</span> no) {
+    <span class="ty">No</span> filho = no.Esq;
+    no.Esq = filho.Dir;   <span class="cm">// subárvore B muda de pai</span>
+    filho.Dir = no;       <span class="cm">// nó desce</span>
+    <span class="kw">return</span> filho;         <span class="cm">// novo topo</span>
+}
+<span class="cm">// Inserção em ABP: retorna o nó pois referências são passadas por valor</span>
+<span class="ty">No</span> Inserir(<span class="ty">No</span> no, <span class="kw">int</span> x) {
+    <span class="kw">if</span> (no == <span class="kw">null</span>) <span class="kw">return new</span> <span class="ty">No</span>(x);
+    <span class="kw">if</span> (x &lt; no.Elemento) no.Esq = Inserir(no.Esq, x);
+    <span class="kw">else if</span> (x &gt; no.Elemento) no.Dir = Inserir(no.Dir, x);
+    <span class="kw">return</span> no;   <span class="cm">// na AVL, aqui você recalcula altura e balanceia</span>
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULADOR -->
+<section id="simulador">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">03</div><h2>Simulador de AVL</h2><p>Brinque. Insira, remova, desligue o balanceamento e veja a diferença. Cada passo é explicado.</p></div>
+    <div class="glass rv">
+      <div class="viewer" id="simViewer"></div>
+      <div class="bar">
+        <input type="number" id="simIn" placeholder="valor" value="10">
+        <button class="btn pri" id="simIns">Inserir</button>
+        <button class="btn" id="simDel">Remover</button>
+        <button class="btn" id="simRand">Aleatório</button>
+        <button class="btn" id="simClear">Limpar</button>
+        <label class="chk"><input type="checkbox" id="simBal" checked> Balancear (AVL)</label>
+        <label class="chk">Velocidade <input type="range" id="simSpeed" min="300" max="1800" value="1000" style="direction:rtl"></label>
+      </div>
+      <div class="chips" id="simPresets">
+        <button class="chip" data-ops="i10,i20,i30,i40,i50,i25">Exercício F.6 (10,20,30,40,50,25)</button>
+        <button class="chip" data-ops="i10,i20,i30,i40,i50,i25,r10">F.7: remover o 10 depois</button>
+        <button class="chip" data-ops="i1,i2,i3,i4,i5,i6,i7,i8">Vídeo 2: 1 → 8</button>
+        <button class="chip" data-ops="i8,i7,i6,i5,i4,i3,i2,i1">Vídeo 4: 8 → 1</button>
+        <button class="chip" data-ops="i15,i27,i49,i3,i9,i21,i33,i60">Zigue-zague misto</button>
+      </div>
+      <div class="stats"><div><b id="stN">0</b>nós</div><div><b id="stH">0</b>altura (níveis)</div><div><b id="stF">—</b>FB da raiz</div></div>
+      <div class="log" id="simLog"></div>
+    </div>
+    <div class="prose rv" style="margin-top:36px;max-width:760px">
+      <p><b>Experimento:</b> desmarque "Balancear", rode "Vídeo 2: 1 → 8" e veja a árvore virar uma linha. Os nós ficam vermelhos (FB fora do permitido). Agora marque de volta e repita. Essa é a razão de existir da AVL.</p>
+      <p><b>Como a remoção funciona aqui:</b> como na ABP (folha, 1 filho ou 2 filhos, trocando pelo antecessor). Depois a AVL confere cada ancestral e rotaciona onde precisar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABP -->
+<section id="abp">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">04</div><h2>Árvore binária de busca</h2><p>A base de tudo. Percursos, busca e remoção nos três casos.</p></div>
+    <div class="split">
+      <div class="prose rv">
+        <p><b>Regra única:</b> para todo nó, tudo na esquerda é menor e tudo na direita é maior. Sem repetidos. A checagem é <b>global</b>: o 55 à esquerda do 50 é inválido mesmo que seja menor que seu pai direto.</p>
+        <h3>Os 3 percursos</h3>
+        <p><b>Pré-ordem</b> (VED): visita o nó, depois esquerda, depois direita.<br>
+           <b>Em-ordem</b> (EVD): esquerda, nó, direita. Em ABP sai <b>sempre crescente</b>.<br>
+           <b>Pós-ordem</b> (EDV): esquerda, direita, nó. A raiz é a última.</p>
+        <h3>Remoção</h3>
+        <p><b>1) Folha:</b> simplesmente remove.<br><b>2) Um filho:</b> o pai "adota" o neto.<br><b>3) Dois filhos:</b> troque pelo <b>antecessor</b> (maior da esquerda) ou pelo <b>sucessor</b> (menor da direita).</p>
+        <h3>Custo</h3>
+        <p>Θ(h). Balanceada: <code>log n</code>. Média: ≈ 1,39·log₂n. Degenerada: <code>n</code>.</p>
+        <div class="callout blue"><b>Fatos úteis:</b> menor = descer só pela esquerda; maior = só pela direita. O menor não precisa ser folha. Uma árvore com N nós tem N+1 referências nulas.</div>
+      </div>
+      <div class="glass rv">
+        <div class="viewer" id="abpViewer"></div>
+        <div class="bar">
+          <input type="number" id="abpIn" value="45">
+          <button class="btn pri" id="abpIns">Inserir</button>
+          <button class="btn" id="abpFind">Buscar</button>
+          <button class="btn" id="abpDel">Remover</button>
+        </div>
+        <div class="bar">
+          <select id="abpMode"><option value="pred">Remoção: antecessor</option><option value="succ">Remoção: sucessor</option></select>
+          <button class="btn sm" id="abpMin">Menor</button><button class="btn sm" id="abpMax">Maior</button>
+        </div>
+        <div class="bar">
+          <button class="btn sm" data-t="pre">Pré-ordem</button><button class="btn sm" data-t="em">Em-ordem</button><button class="btn sm" data-t="pos">Pós-ordem</button>
+        </div>
+        <div class="chips"><button class="chip" id="abpEx">Carregar exemplo da apostila</button><button class="chip" id="abpClear">Limpar</button></div>
+        <div class="log" id="abpOut" style="max-height:none;flex-direction:row;flex-wrap:wrap;gap:8px"></div>
+        <div class="log" id="abpLog"></div>
+      </div>
+    </div>
+    <div class="prose rv" style="margin-top:50px;max-width:820px">
+      <h3>Exemplo para treinar</h3>
+      <p>Inserir 50, 30, 70, 20, 40, 60, 80, 35, 45, 65 (botão "exemplo"). Gabarito:<br>
+      <b>Pré:</b> <code>50 30 20 40 35 45 70 60 65 80</code><br>
+      <b>Em:</b> <code>20 30 35 40 45 50 60 65 70 80</code><br>
+      <b>Pós:</b> <code>20 35 45 40 30 65 60 80 70 50</code><br>
+      Remover 50 pelo antecessor → o <b>45</b> sobe. Pelo sucessor → o <b>60</b> sobe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ORDENAÇÃO -->
+<section id="ordenacao">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">05</div><h2>Ordenação</h2><p>Veja cada algoritmo trabalhar. Use o vetor da prova: <b>101, 115, 30, 63, 47, 20</b>.</p></div>
+    <div class="glass rv">
+      <div class="tabs" id="sortTabs" style="margin-bottom:10px">
+        <button class="tab on" data-a="bubble">Bubble</button><button class="tab" data-a="selection">Selection</button><button class="tab" data-a="insertion">Insertion</button><button class="tab" data-a="merge">Merge</button><button class="tab" data-a="quick">Quick</button>
+      </div>
+      <div class="facts" id="sortFacts"></div>
+      <div class="bars" id="bars"></div>
+      <div class="note" id="sortNote"></div>
+      <input type="range" id="sortPos" min="0" max="0" value="0" style="width:100%;margin:8px 0">
+      <div class="cnt"><div><b id="cC">0</b><span>comparações</span></div><div><b id="cS">0</b><span id="cSl">trocas</span></div></div>
+      <div class="bar">
+        <button class="btn" id="sortPrev">◀</button>
+        <button class="btn pri" id="sortPlay">▶ Play</button>
+        <button class="btn" id="sortNext">▶|</button>
+        <button class="btn" id="sortReset">↺</button>
+        <label class="chk">Velocidade <input type="range" id="sortSpeed" min="60" max="900" value="450" style="direction:rtl"></label>
+      </div>
+      <div class="bar">
+        <input type="text" id="sortArr" value="101,115,30,63,47,20">
+        <button class="btn sm" id="sortApply">Usar vetor</button>
+        <button class="btn sm" id="sortRand">Aleatório</button>
+        <button class="btn sm" id="sortSorted">Já ordenado</button>
+        <button class="btn sm" id="sortRev">Inverso</button>
+      </div>
+    </div>
+
+    <div class="split rev" style="margin-top:70px">
+      <div class="prose rv">
+        <h3>Cheat sheet</h3>
+        <table class="rtable">
+          <thead><tr><th>Método</th><th>Melhor</th><th>Pior</th><th>Estável</th></tr></thead>
+          <tbody>
+            <tr><td>Bubble*</td><td>n</td><td>n²</td><td><span class="pill g">sim</span></td></tr>
+            <tr><td>Selection</td><td>n²</td><td>n²</td><td><span class="pill r">não</span></td></tr>
+            <tr><td>Insertion</td><td>n</td><td>n²</td><td><span class="pill g">sim</span></td></tr>
+            <tr><td>Merge</td><td>n log n</td><td>n log n</td><td><span class="pill g">sim</span></td></tr>
+            <tr><td>Quick</td><td>n log n</td><td>n²</td><td><span class="pill r">não</span></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:14px;color:var(--mute);margin-top:8px">*Bubble otimizado, com flag <code>houveTroca</code> e limite <code>n-1-rep</code>.</p>
+        <div class="callout"><b>Estável</b> = elementos iguais mantêm a ordem original. Selection é instável: [5a, 5b, 2] vira [2, 5b, 5a]. Troque por <code>&lt;=</code> no Merge e ele fica estável.</div>
+        <div class="callout blue"><b>Vetor padrão (101,115,30,63,47,20):</b> Bubble = 15 comparações e 12 trocas. Selection = 15 comparações e 4 trocas. Confira rodando acima!</div>
+        <p>Uma troca = <b>3 movimentações</b> (tmp = a; a = b; b = tmp). Nenhum algoritmo por comparação consegue ser melhor que Ω(n log n).</p>
+      </div>
+      <div class="prose rv rv-bench">
+        <h3>Medições do professor</h3>
+        <p style="font-size:15px">Tempo em segundos para n = 100.000 elementos:</p>
+        <div class="bench" id="bench"></div>
+        <p style="font-size:14.5px;margin-top:18px;color:var(--mute)">Merge e Quick são ~1000× mais rápidos que Bubble. Merge paga com O(n) de memória extra; Quick é in-place mas pode degenerar em O(n²) com pivô ruim. Mediana de três ajuda.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">06</div><h2>Teste seus conhecimentos</h2><p>Escolha uma resposta. A explicação aparece logo depois.</p></div>
+    <div class="qwrap" id="quizBox"></div>
+    <div class="score" id="score">Acertos: 0 / 0</div>
+
+    <div class="prose rv" style="margin-top:90px;max-width:820px">
+      <h3>Exercícios clássicos resolvidos</h3>
+      <details><summary>F.6 · Inserir 10, 20, 30, 40, 50, 25 numa AVL</summary><div class="ans">
+        <p>Insere 10, 20, 30 → FB(10) = −2 → <b>RSE</b>; raiz = 20.</p>
+        <p>Insere 40, 50 → FB(30) = −2 → <b>RSE</b> em 30; 40 sobe.</p>
+        <p>Insere 25 → FB(20) = −2, filho 40 tem FB +1 → <b>RDE</b>. Raiz final = <b>30</b>, com 20 (filhos 10, 25) à esquerda e 40 (filho 50) à direita.</p>
+        <p><a href="#simulador" style="color:var(--c)">Confira no simulador →</a></p></div></details>
+      <details><summary>F.7 · Remover o 10 da árvore anterior</summary><div class="ans">
+        <p>Depois de remover o 10, o FB da raiz 30 vira −2 e é preciso rotacionar. O filho direito (40) tem FB 0 ou −1 → rotação simples à esquerda.</p>
+        <p>Na remoção, o desbalanceamento pode se propagar para cima. Sempre reconfira todos os ancestrais.</p></div></details>
+      <details><summary>D.15 · Ordem de inserção para altura mínima de 1…7</summary><div class="ans">
+        <p>Insira o do meio primeiro, depois os meios das metades: <code>4, 2, 6, 1, 3, 5, 7</code>. Altura mínima = ⌊log₂ n⌋ + 1 níveis.</p></div></details>
+      <details><summary>D.11 · ABP de 45, 23, 67, 12, 34, 56, 89, 5, 20, 30, 40, 78</summary><div class="ans">
+        <p>12 nós, altura 4 em níveis (3 em arestas).</p>
+        <p>Em-ordem: <code>5 12 20 23 30 34 40 45 56 67 78 89</code></p></div></details>
+      <details><summary>Questão-padrão: verificar se é ABP</summary><div class="ans">
+        <p>Não basta comparar cada nó com seus filhos diretos. Verifique também os <b>limites herdados</b> de todos os ancestrais. Ou: faça o em-ordem e veja se sai estritamente crescente.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">07</div><h2>Aulas do professor</h2><p>Para assistir depois de entender a lógica. Cada vídeo resolve um exemplo completo.</p></div>
+    <div class="vids rv">
+      <a class="vid" href="https://www.youtube.com/watch?v=JAeQuNsKQWk" target="_blank" rel="noopener"><span class="vn">01</span><div><h3>AVL com 11 chaves</h3><p>Construção completa com várias rotações.</p></div><span class="go">▶</span></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=n2ozARUm3hY" target="_blank" rel="noopener"><span class="vn">02</span><div><h3>Inserção de 1 a 8</h3><p>Rotações simples à esquerda em sequência (use o preset no simulador).</p></div><span class="go">▶</span></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=wbq9AXphNxY" target="_blank" rel="noopener"><span class="vn">03</span><div><h3>15 chaves: LL, RR, LR e RL</h3><p>Todos os 4 casos, mais pré e pós-ordem no final.</p></div><span class="go">▶</span></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=WPFxW1w2_10" target="_blank" rel="noopener"><span class="vn">04</span><div><h3>Inserção de 8 a 1</h3><p>Rotações simples à direita em sequência.</p></div><span class="go">▶</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- REVISÃO -->
+<section id="revisao">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">08</div><h2>Checklist final</h2><p>Marque conforme dominar. O progresso fica salvo neste navegador.</p></div>
+    <div class="progress"><i id="prog"></i></div><div id="progT" style="color:var(--mute);font-size:14px">0% concluído</div>
+    <div class="checks rv" id="checks"></div>
+  </div>
+</section>
+
+<footer>Feito para estudar sem medo. Boa prova! ✦</footer>
+
+<script>
+'use strict';
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- modelo de árvore ---------- */
+let UID=1;
+const mk=k=>({id:UID++,k,l:null,r:null});
+const H=n=>n?1+Math.max(H(n.l),H(n.r)):0;
+const FB=n=>n?H(n.l)-H(n.r):0;
+const sgn=v=>v>0?'+'+v:''+v;
+function inorder(n,o=[]){if(n){inorder(n.l,o);o.push(n);inorder(n.r,o)}return o}
+function preorder(n,o=[]){if(n){o.push(n);preorder(n.l,o);preorder(n.r,o)}return o}
+function postorder(n,o=[]){if(n){postorder(n.l,o);postorder(n.r,o);o.push(n)}return o}
+function rotR(n){const c=n.l;n.l=c.r;c.r=n;return c}
+function rotL(n){const c=n.r;n.r=c.l;c.l=n;return c}
+function bstInsert(root,k){
+  const n=mk(k);if(!root)return{root:n,node:n,path:[]};
+  let p=root;const path=[];
+  for(;;){path.push(p);
+    if(k===p.k)return{root,dup:true,node:p,path};
+    const side=k<p.k?'l':'r';
+    if(!p[side]){p[side]=n;return{root,node:n,path}}
+    p=p[side];}
+}
+function bstFind(root,k){let p=root;const path=[];while(p){path.push(p);if(k===p.k)return{node:p,path};p=k<p.k?p.l:p.r}return{node:null,path}}
+function removeMax(n){if(!n.r)return n.l;n.r=removeMax(n.r);return n}
+function removeMin(n){if(!n.l)return n.r;n.l=removeMin(n.l);return n}
+// preserva a identidade dos nós, para a animação
+function bstRemove(n,k,mode,info){
+  if(!n)return n;
+  if(k<n.k){n.l=bstRemove(n.l,k,mode,info);return n}
+  if(k>n.k){n.r=bstRemove(n.r,k,mode,info);return n}
+  info.found=true;
+  if(!n.l&&!n.r){info.kind='folha';return null}
+  if(!n.l){info.kind='1 filho';return n.r}
+  if(!n.r){info.kind='1 filho';return n.l}
+  let s;
+  if(mode==='succ'){s=n.r;while(s.l)s=s.l;info.kind='2 filhos';info.sub=s.k;info.how='sucessor';
+    const nr=removeMin(n.r);s.r=nr;s.l=n.l}
+  else{s=n.l;while(s.r)s=s.r;info.kind='2 filhos';info.sub=s.k;info.how='antecessor';
+    const nl=removeMax(n.l);s.l=nl;s.r=n.r}
+  return s;
+}
+function findCrit(n){
+  if(!n)return null;
+  return findCrit(n.l)||findCrit(n.r)||(Math.abs(FB(n))>1?n:null);
+}
+function replace(n,t,fn){if(!n)return n;if(n===t)return fn(n);n.l=replace(n.l,t,fn);n.r=replace(n.r,t,fn);return n}
+function classify(n){
+  const f=FB(n);
+  if(f>1){const c=n.l,fc=FB(c);return fc>=0?{t:'RSD',c,fc,f}:{t:'RDD',c,fc,f}}
+  const c=n.r,fc=FB(c);return fc<=0?{t:'RSE',c,fc,f}:{t:'RDE',c,fc,f};
+}
+
+/* ---------- visualizador SVG com animação ---------- */
+const GX=56,GY=84,PAD=44,MINW=520;
+class Viewer{
+  constructor(el,opt={}){
+    this.el=el;this.fb=opt.fb!==false;this.root=null;
+    this.svg=document.createElementNS(NS,'svg');
+    this.gE=document.createElementNS(NS,'g');this.gN=document.createElementNS(NS,'g');
+    this.svg.append(this.gE,this.gN);el.appendChild(this.svg);
+    this.empty=document.createElement('div');this.empty.className='empty';this.empty.textContent='Árvore vazia. Insira um valor.';el.appendChild(this.empty);
+    this.els=new Map();this.cur=new Map();this.tgt=new Map();this.marks=new Map();this.edges=[];this.raf=0;
+    this.set(null);
+  }
+  layout(){
+    const order=inorder(this.root),t=new Map();
+    const w=Math.max(0,(order.length-1))*GX;
+    const vbW=Math.max(MINW,w+PAD*2);
+    const ox=(vbW-w)/2;
+    order.forEach((n,i)=>t.set(n.id,{x:ox+i*GX,y:PAD+10}));
+    let maxD=0;
+    const dep=(n,d)=>{if(!n)return;t.get(n.id).y=PAD+10+d*GY;maxD=Math.max(maxD,d);dep(n.l,d+1);dep(n.r,d+1)};
+    dep(this.root,0);
+    this.vb=[0,0,vbW,Math.max(260,PAD*2+20+maxD*GY+16)];
+    this.svg.setAttribute('viewBox',this.vb.join(' '));
+    return t;
+  }
+  set(root){
+    this.root=root;
+    const nodes=inorder(root),ids=new Set(nodes.map(n=>n.id));
+    this.tgt=this.layout();
+    for(const[id,o]of this.els)if(!ids.has(id)){o.g.remove();this.els.delete(id);this.cur.delete(id);this.marks.delete(id)}
+    for(const n of nodes){
+      let o=this.els.get(n.id);
+      if(!o){
+        const g=document.createElementNS(NS,'g');
+        const c=document.createElementNS(NS,'circle');c.setAttribute('r',22);
+        const t=document.createElementNS(NS,'text');t.setAttribute('class','k');t.textContent=n.k;
+        const f=document.createElementNS(NS,'text');f.setAttribute('class','f');f.setAttribute('y',40);
+        g.append(c,t,f);this.gN.appendChild(g);o={g,f};this.els.set(n.id,o);
+        this.cur.set(n.id,{...this.tgt.get(n.id)});
+      }
+      o.n=n;o.fbv=FB(n);
+      o.f.textContent=this.fb?'FB '+sgn(o.fbv):'';
+    }
+    this.edges=[];this.gE.textContent='';
+    for(const n of nodes)for(const c of[n.l,n.r])if(c){
+      const l=document.createElementNS(NS,'line');l.setAttribute('class','edge');this.gE.appendChild(l);
+      this.edges.push({l,a:n.id,b:c.id});
+    }
+    this.empty.style.opacity=nodes.length?0:1;
+    this.paintClasses();
+    const from=new Map([...this.cur].map(([k,v])=>[k,{...v}]));
+    cancelAnimationFrame(this.raf);
+    const t0=performance.now(),D=650;
+    const step=now=>{
+      const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);
+      for(const[id,tg]of this.tgt){const f=from.get(id)||tg,c=this.cur.get(id);c.x=f.x+(tg.x-f.x)*e;c.y=f.y+(tg.y-f.y)*e}
+      this.draw();if(p<1)this.raf=requestAnimationFrame(step);
+    };
+    this.raf=requestAnimationFrame(step);
+  }
+  draw(){
+    for(const[id,o]of this.els){const c=this.cur.get(id);o.g.setAttribute('transform',`translate(${c.x},${c.y})`)}
+    for(const e of this.edges){
+      const a=this.cur.get(e.a),b=this.cur.get(e.b);
+      e.l.setAttribute('x1',a.x);e.l.setAttribute('y1',a.y);e.l.setAttribute('x2',b.x);e.l.setAttribute('y2',b.y);
+    }
+  }
+  paintClasses(){
+    for(const[id,o]of this.els){
+      const a=Math.abs(o.fbv);
+      const cls=!this.fb?'nofb':a>1?'bad':'';
+      o.g.setAttribute('class','node '+cls+' '+(this.marks.get(id)||''));
+    }
+  }
+  mark(id,cls){this.marks.set(id,cls);this.paintClasses()}
+  clearMarks(){this.marks.clear();this.paintClasses()}
+}
+
+/* ---------- simulador AVL ---------- */
+class AvlSim{
+  constructor(viewer,log,o={}){
+    Object.assign(this,{viewer,log,root:null,busy:false,speed:()=>1000,balance:()=>true,onChange:()=>{}},o);
+  }
+  say(msg,cls=''){
+    if(!this.log)return;
+    const d=document.createElement('div');d.className=cls;d.innerHTML=msg;this.log.appendChild(d);this.log.scrollTop=this.log.scrollHeight;
+  }
+  show(){this.viewer.set(this.root);this.onChange(this.root)}
+  reset(){this.root=null;this.viewer.clearMarks();this.show();if(this.log)this.log.textContent=''}
+  async insert(k){
+    const r=bstInsert(this.root,k);
+    if(r.dup){this.say(`O valor <b>${k}</b> já existe. ABP e AVL não aceitam repetidos.`,'bad');return}
+    this.root=r.root;this.viewer.clearMarks();this.show();this.viewer.mark(r.node.id,'new');
+    this.say(`Inseri <b>${k}</b> como numa ABP comum (menor vai à esquerda, maior vai à direita).`);
+    await sleep(this.speed());this.viewer.clearMarks();
+    await this.rebalance();
+  }
+  async remove(k){
+    const info={};
+    if(!bstFind(this.root,k).node){this.say(`<b>${k}</b> não está na árvore.`,'bad');return}
+    this.root=bstRemove(this.root,k,'pred',info);this.viewer.clearMarks();this.show();
+    this.say(`Removi <b>${k}</b> (caso: ${info.kind}${info.sub!==undefined?`; ${info.how} <b>${info.sub}</b> assumiu o lugar`:''}).`);
+    await sleep(this.speed());
+    await this.rebalance();
+  }
+  async rebalance(){
+    if(!this.balance()){
+      const bad=findCrit(this.root);
+      this.say(bad?`Sem balanceamento, o nó <b>${bad.k}</b> ficou com FB ${sgn(FB(bad))}. Árvore fora das regras da AVL!`:'Ainda está equilibrada por sorte.',bad?'bad':'ok');
+      return;
+    }
+    let pending=null,did=false;
+    for(;;){
+      const n=findCrit(this.root);
+      if(!n)break;
+      did=true;
+      const c=classify(n);
+      this.viewer.mark(n.id,'crit');
+      this.say(`Nó crítico <b>${n.k}</b>: FB = ${sgn(c.f)}. O filho <b>${c.c.k}</b> tem FB ${sgn(c.fc)}.`,'bad');
+      await sleep(this.speed());
+      const dbl=c.t==='RDD'||c.t==='RDE';
+      if(dbl){
+        if(c.t==='RDD'){replace(this.root,n,x=>{x.l=rotL(x.l);return x})}
+        else{replace(this.root,n,x=>{x.r=rotR(x.r);return x})}
+        this.say(`<b>${c.t}</b>, passo 1/2: ${c.t==='RDD'?'RSE':'RSD'} no filho ${c.c.k} para alinhar o zigue-zague.`,'rot');
+        pending=c.t;
+      }else{
+        if(c.t==='RSD')this.root=replace(this.root,n,rotR);else this.root=replace(this.root,n,rotL);
+        const lab=pending?`<b>${pending}</b>, passo 2/2: ${c.t} em ${n.k}.`:`<b>${c.t}</b> no nó ${n.k}: o ${c.c.k} sobe.`;
+        this.say(lab,'rot');pending=null;
+      }
+      this.show();
+      await sleep(this.speed()+250);
+      this.viewer.clearMarks();
+    }
+    if(did)this.say('Todos os FB voltaram para {−1, 0, +1}. Árvore AVL válida ✔','ok');
+    else this.say('Nenhum nó fora de {−1, 0, +1}. Sem rotação! ✔','ok');
+  }
+}
+async function runOps(sim,ops,wait=350){
+  for(const op of ops){
+    const k=parseInt(op.slice(1),10);
+    if(op[0]==='i')await sim.insert(k);else await sim.remove(k);
+    await sleep(wait);
+  }
+}
+
+/* ---------- demonstração de FB ---------- */
+(()=>{
+  const sim=new AvlSim(new Viewer($('#fbViewer')),null,{speed:()=>800,onChange:()=>list()});
+  const note=$('#fbNote');
+  function list(){
+    const nodes=inorder(sim.root);
+    note.innerHTML='';
+    for(const n of nodes){
+      const d=document.createElement('div');const f=FB(n);
+      d.className=Math.abs(f)>1?'bad':'ok';
+      d.innerHTML=`Nó <b>${n.k}</b>: altura esq = ${H(n.l)}, dir = ${H(n.r)} → FB = <b>${sgn(f)}</b>`;
+      note.appendChild(d);
+    }
+  }
+  const load=()=>{
+    let r=null;
+    for(const k of[30,20,40,10,25]){r=bstInsert(r,k).root}
+    sim.root=r;sim.show();
+  };
+  load();
+  $('#fbBreak').onclick=async()=>{
+    $('#fbBreak').disabled=true;
+    sim.balance=()=>false;await sim.insert(5);
+    sim.root&&sim.viewer.mark(findCrit(sim.root)?.id,'crit');
+    list();
+    $('#fbBreak').disabled=false;
+  };
+  $('#fbReset').onclick=load;
+})();
+
+/* ---------- rotações ---------- */
+(()=>{
+  const seqs=[[30,20,10],[10,20,30],[30,10,20],[10,30,20]];
+  const sim=new AvlSim(new Viewer($('#rotViewer')),$('#rotLog'),{speed:()=>1100});
+  let cur=0,token=0;
+  async function play(){
+    const my=++token;sim.reset();
+    sim.say(`Inserindo na ordem: <b>${seqs[cur].join(', ')}</b>`);
+    for(const k of seqs[cur]){
+      if(my!==token)return;
+      await sim.insert(k);await sleep(500);
+    }
+  }
+  $$('#rotTabs .tab').forEach(t=>t.onclick=()=>{
+    $$('#rotTabs .tab').forEach(x=>x.classList.toggle('on',x===t));
+    cur=+t.dataset.r;
+    $$('#rotPanes .tabpane').forEach((p,i)=>p.classList.toggle('on',i===cur));
+    token++;sim.reset();sim.say('Clique em <b>Reproduzir</b> para ver a inserção.');
+  });
+  $('#rotPlay').onclick=play;
+  sim.say('Clique em <b>Reproduzir</b> para ver a inserção.');
+})();
+
+/* ---------- simulador principal ---------- */
+(()=>{
+  const bal=$('#simBal'),spd=$('#simSpeed');
+  const stN=$('#stN'),stH=$('#stH'),stF=$('#stF');
+  const sim=new AvlSim(new Viewer($('#simViewer')),$('#simLog'),{
+    speed:()=>+spd.value,balance:()=>bal.checked,
+    onChange:r=>{stN.textContent=inorder(r).length;stH.textContent=H(r);stF.textContent=r?sgn(FB(r)):'—'}
+  });
+  const ctrls=['#simIns','#simDel','#simRand','#simClear','#simPresets'].map(s=>$(s));
+  const lock=async fn=>{
+    if(sim.busy)return;sim.busy=true;ctrls.forEach(c=>c.style.pointerEvents='none');ctrls.forEach(c=>c.style.opacity=.5);
+    try{await fn()}finally{sim.busy=false;ctrls.forEach(c=>{c.style.pointerEvents='';c.style.opacity=''})}
+  };
+  const val=()=>{const v=parseInt($('#simIn').value,10);return Number.isNaN(v)?null:v};
+  $('#simIns').onclick=()=>{const v=val();if(v!==null)lock(()=>sim.insert(v))};
+  $('#simDel').onclick=()=>{const v=val();if(v!==null)lock(()=>sim.remove(v))};
+  $('#simIn').onkeydown=e=>{if(e.key==='Enter')$('#simIns').click()};
+  $('#simRand').onclick=()=>lock(()=>sim.insert(Math.floor(Math.random()*99)+1));
+  $('#simClear').onclick=()=>{if(!sim.busy)sim.reset()};
+  $$('#simPresets .chip').forEach(c=>c.onclick=()=>lock(async()=>{
+    sim.reset();
+    sim.say(`Executando: <b>${c.textContent}</b>`);
+    await runOps(sim,c.dataset.ops.split(','));
+  }));
+  sim.say('Digite um número e clique em <b>Inserir</b>, ou escolha um exercício abaixo.');
+})();
+
+/* ---------- ABP ---------- */
+(()=>{
+  const v=new Viewer($('#abpViewer'),{fb:false});
+  const log=$('#abpLog'),out=$('#abpOut');
+  let root=null,busy=false;
+  const say=(m,c='')=>{const d=document.createElement('div');d.className=c;d.innerHTML=m;log.appendChild(d);log.scrollTop=log.scrollHeight};
+  const val=()=>{const x=parseInt($('#abpIn').value,10);return Number.isNaN(x)?null:x};
+  const guard=fn=>async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}finally{busy=false}};
+  const walk=async(path,cls)=>{for(const n of path){v.mark(n.id,cls);await sleep(380)}};
+  $('#abpIns').onclick=guard(async()=>{
+    const k=val();if(k===null)return;v.clearMarks();out.textContent='';
+    const pre=bstFind(root,k);
+    if(pre.node){await walk(pre.path,'vis');say(`<b>${k}</b> já existe. Sem duplicatas.`,'bad');return}
+    await walk(pre.path,'vis');
+    const r=bstInsert(root,k);root=r.root;v.set(root);v.clearMarks();v.mark(r.node.id,'new');
+    say(`Desci comparando: ${pre.path.map(n=>`${k}${k<n.k?'<':'>'}${n.k}`).join(' → ')||'raiz'}. Inseri <b>${k}</b> como folha.`);
+  });
+  $('#abpFind').onclick=guard(async()=>{
+    const k=val();if(k===null)return;v.clearMarks();out.textContent='';
+    const r=bstFind(root,k);await walk(r.path,'vis');
+    if(r.node){v.mark(r.node.id,'found');say(`<b>${k}</b> encontrado após ${r.path.length} comparação(ões).`,'ok')}
+    else say(`<b>${k}</b> não existe. Cheguei a uma referência nula depois de ${r.path.length} nó(s).`,'bad');
+  });
+  $('#abpDel').onclick=guard(async()=>{
+    const k=val();if(k===null)return;v.clearMarks();out.textContent='';
+    const r=bstFind(root,k);if(!r.node){say(`<b>${k}</b> não está na árvore.`,'bad');return}
+    await walk(r.path,'vis');v.mark(r.node.id,'crit');await sleep(500);
+    const info={};root=bstRemove(root,k,$('#abpMode').value,info);v.clearMarks();v.set(root);
+    const t={'folha':'Caso 1 (folha): simplesmente removi.','1 filho':'Caso 2 (um filho): o pai adotou o neto.'}[info.kind]
+      ||`Caso 3 (dois filhos): o <b>${info.how}</b> (${info.sub}) subiu para o lugar.`;
+    say(`Removi <b>${k}</b>. ${t}`,'rot');
+  });
+  $('#abpMin').onclick=guard(async()=>{if(!root)return;v.clearMarks();let p=root,path=[];while(p){path.push(p);p=p.l}await walk(path,'vis');v.mark(path.at(-1).id,'found');say(`Menor = <b>${path.at(-1).k}</b> (sempre pela esquerda; não precisa ser folha).`,'ok')});
+  $('#abpMax').onclick=guard(async()=>{if(!root)return;v.clearMarks();let p=root,path=[];while(p){path.push(p);p=p.r}await walk(path,'vis');v.mark(path.at(-1).id,'found');say(`Maior = <b>${path.at(-1).k}</b> (sempre pela direita).`,'ok')});
+  $$('#abpViewer ~ .bar [data-t]').forEach(b=>b.onclick=guard(async()=>{
+    if(!root)return;v.clearMarks();out.textContent='';
+    const f={pre:preorder,em:inorder,pos:postorder}[b.dataset.t];
+    const names={pre:'Pré-ordem (VED)',em:'Em-ordem (EVD)',pos:'Pós-ordem (EDV)'};
+    say(`<b>${names[b.dataset.t]}</b>`);
+    for(const n of f(root)){
+      v.clearMarks();v.mark(n.id,'vis');
+      const s=document.createElement('span');s.className='pill g';s.textContent=n.k;s.style.fontSize='14px';out.appendChild(s);
+      await sleep(550);
+    }
+    v.clearMarks();
+  }));
+  $('#abpEx').onclick=guard(async()=>{root=null;for(const k of[50,30,70,20,40,60,80,35,45,65])root=bstInsert(root,k).root;v.clearMarks();v.set(root);out.textContent='';log.textContent='';say('Árvore da apostila carregada. Teste os percursos e remova o 50 pelos dois modos (recarregue entre eles).')});
+  $('#abpClear').onclick=()=>{if(busy)return;root=null;v.clearMarks();v.set(null);out.textContent='';log.textContent=''};
+  say('Insira valores ou carregue o exemplo da apostila.');
+})();
+
+/* ---------- ordenação ---------- */
+(()=>{
+  const ALG={
+    bubble:{unit:'trocas',stable:true,inplace:true,cx:'O(n²) · melhor O(n)',txt:'Compara vizinhos e empurra o maior para o fim a cada rodada. Para cedo se não houver troca.'},
+    selection:{unit:'trocas',stable:false,inplace:true,cx:'Θ(n²) sempre',txt:'Acha o menor do restante e coloca na posição certa. No máximo n−1 trocas.'},
+    insertion:{unit:'deslocamentos',stable:true,inplace:true,cx:'O(n²) · melhor O(n)',txt:'Pega um elemento e o insere na posição certa do trecho já ordenado, deslocando os maiores.'},
+    merge:{unit:'escritas',stable:true,inplace:false,cx:'Θ(n log n) sempre',txt:'Divide ao meio, ordena cada metade e intercala. Precisa de O(n) de memória extra.'},
+    quick:{unit:'trocas',stable:false,inplace:true,cx:'O(n log n) · pior O(n²)',txt:'Escolhe um pivô, separa menores e maiores e repete. Pior caso com pivô extremo.'}
+  };
+  function gen(name,input){
+    const a=[...input],F=[];let c=0,s=0;const done=new Set();
+    const snap=(hi=[],note='',sw=false,rng=null)=>F.push({a:[...a],hi,sw,c,s,note,done:[...done],rng});
+    const swap=(i,j)=>{[a[i],a[j]]=[a[j],a[i]];s++};
+    const n=a.length;
+    snap([],'Vetor inicial.');
+    if(name==='bubble'){
+      for(let rep=0;rep<n-1;rep++){
+        let t=false;
+        for(let i=0;i<n-1-rep;i++){
+          c++;snap([i,i+1],`Comparo ${a[i]} com ${a[i+1]}.`);
+          if(a[i]>a[i+1]){swap(i,i+1);t=true;snap([i,i+1],`${a[i+1]} > ${a[i]}: troquei.`,true)}
+        }
+        done.add(n-1-rep);
+        if(!t){for(let i=0;i<n;i++)done.add(i);snap([],'Nenhuma troca nesta rodada: já está ordenado, paro mais cedo.');break}
+      }
+    }else if(name==='selection'){
+      for(let i=0;i<n-1;i++){
+        let m=i;
+        for(let j=i+1;j<n;j++){c++;snap([m,j],`Menor até agora: ${a[m]}. Comparo com ${a[j]}.`);if(a[j]<a[m])m=j}
+        if(m!==i){swap(i,m);snap([i,m],`Troco o menor (${a[i]}) com a posição ${i}.`,true)}
+        done.add(i);
+      }
+    }else if(name==='insertion'){
+      done.add(0);
+      for(let i=1;i<n;i++){
+        const tmp=a[i];let j=i-1;
+        snap([i],`Pego ${tmp} para inserir no trecho ordenado à esquerda.`);
+        while(j>=0){c++;
+          if(a[j]>tmp){a[j+1]=a[j];s++;snap([j+1],`${a[j]} > ${tmp}: desloco ${a[j]} uma casa à direita.`,true);j--}
+          else{snap([j],`${a[j]} ≤ ${tmp}: achei o lugar.`);break}
+        }
+        a[j+1]=tmp;s++;
+        for(let k=0;k<=i;k++)done.add(k);
+        snap([j+1],`Coloco ${tmp} na posição ${j+1}.`);
+      }
+    }else if(name==='merge'){
+      const ms=(lo,hi)=>{
+        if(lo>=hi)return;const mid=(lo+hi)>>1;
+        ms(lo,mid);ms(mid+1,hi);
+        const L=a.slice(lo,mid+1),R=a.slice(mid+1,hi+1);let i=0,j=0,k=lo;
+        snap([],`Intercalo [${L}] com [${R}].`,false,[lo,hi]);
+        while(i<L.length&&j<R.length){
+          c++;
+          if(L[i]<=R[j]){a[k]=L[i++]}else{a[k]=R[j++]}
+          s++;snap([k],`Escrevo ${a[k]} (em empate vale o da esquerda: estável).`,true,[lo,hi]);k++;
+        }
+        while(i<L.length){a[k]=L[i++];s++;snap([k],`Sobrou da esquerda: ${a[k]}.`,true,[lo,hi]);k++}
+        while(j<R.length){a[k]=R[j++];s++;snap([k],`Sobrou da direita: ${a[k]}.`,true,[lo,hi]);k++}
+      };
+      ms(0,n-1);
+    }else if(name==='quick'){
+      const qs=(lo,hi)=>{
+        if(lo>hi)return;
+        if(lo===hi){done.add(lo);return}
+        const mid=(lo+hi)>>1;
+        if(mid!==hi)swap(mid,hi);
+        const p=a[hi];let f=lo;
+        snap([hi],`Pivô = ${p} (do meio), levado para o fim.`,true,[lo,hi]);
+        for(let i=lo;i<hi;i++){
+          c++;snap([i,hi],`${a[i]} < pivô ${p}?`,false,[lo,hi]);
+          if(a[i]<p){if(i!==f)swap(i,f);else s++;f++;snap([f-1],`Sim: vai para a zona dos menores.`,true,[lo,hi])}
+        }
+        if(f!==hi)swap(f,hi);else s++;
+        done.add(f);snap([f],`Pivô ${p} fixado na posição ${f}.`,true,[lo,hi]);
+        qs(lo,f-1);qs(f+1,hi);
+      };
+      qs(0,n-1);
+    }
+    for(let i=0;i<n;i++)done.add(i);
+    snap([],'Ordenado! ✔');
+    return F;
+  }
+
+  let alg='bubble',arr=[101,115,30,63,47,20],frames=[],pos=0,timer=null;
+  const bars=$('#bars'),pr=$('#sortPos');
+  function build(){
+    stop();frames=gen(alg,arr);pos=0;pr.max=frames.length-1;
+    const A=ALG[alg];
+    $('#sortFacts').innerHTML=`<span class="pill ${A.stable?'g':'r'}">${A.stable?'estável':'instável'}</span><span class="pill ${A.inplace?'g':'a'}">${A.inplace?'in-place':'memória extra O(n)'}</span><span class="pill">${A.cx}</span><span style="flex-basis:100%;color:var(--soft);font-size:15px">${A.txt}</span>`;
+    $('#cSl').textContent=A.unit;render();
+  }
+  function render(){
+    const f=frames[pos],mx=Math.max(...arr);
+    if(bars.children.length!==arr.length){bars.innerHTML=arr.map(()=>'<div class="bw"><div class="bv"></div><div class="bb"></div></div>').join('')}
+    [...bars.children].forEach((w,i)=>{
+      w.querySelector('.bv').textContent=f.a[i];
+      w.querySelector('.bb').style.height=Math.max(6,f.a[i]/mx*86)+'%';
+      w.className='bw'+(f.done.includes(i)?' dn':'')+(f.hi.includes(i)?(f.sw?' sw':' hi'):'')+(f.rng&&(i<f.rng[0]||i>f.rng[1])?' out':'');
+    });
+    $('#sortNote').textContent=f.note;$('#cC').textContent=f.c;$('#cS').textContent=f.s;pr.value=pos;
+  }
+  const stop=()=>{clearInterval(timer);timer=null;$('#sortPlay').textContent='▶ Play'};
+  function play(){
+    if(timer){stop();return}
+    if(pos>=frames.length-1)pos=0;
+    $('#sortPlay').textContent='⏸ Pausar';
+    timer=setInterval(()=>{if(pos>=frames.length-1){stop();return}pos++;render()},+$('#sortSpeed').value);
+  }
+  $('#sortSpeed').oninput=()=>{if(timer){stop();play()}};
+  $('#sortPlay').onclick=play;
+  $('#sortNext').onclick=()=>{stop();if(pos<frames.length-1){pos++;render()}};
+  $('#sortPrev').onclick=()=>{stop();if(pos>0){pos--;render()}};
+  $('#sortReset').onclick=()=>{stop();pos=0;render()};
+  pr.oninput=()=>{stop();pos=+pr.value;render()};
+  $$('#sortTabs .tab').forEach(t=>t.onclick=()=>{$$('#sortTabs .tab').forEach(x=>x.classList.toggle('on',x===t));alg=t.dataset.a;build()});
+  const setArr=a=>{arr=a;$('#sortArr').value=a.join(',');bars.innerHTML='';build()};
+  $('#sortApply').onclick=()=>{
+    const a=$('#sortArr').value.split(/[,\s;]+/).map(Number).filter(x=>Number.isFinite(x)&&x>=0).slice(0,16);
+    if(a.length>1)setArr(a);
+  };
+  $('#sortRand').onclick=()=>setArr(Array.from({length:8},()=>Math.floor(Math.random()*95)+5));
+  $('#sortSorted').onclick=()=>setArr([10,20,30,40,50,60,70]);
+  $('#sortRev').onclick=()=>setArr([70,60,50,40,30,20,10]);
+  window.__sortGen=gen;
+  build();
+
+  const bench=[['Bubble',14.82],['Selection',3.98],['Insertion',2.85],['Merge',0.021],['Quick',0.012]];
+  $('#bench').innerHTML=bench.map(([n,t])=>`<div class="brow"><span>${n}</span><i style="width:${Math.max(1.5,Math.sqrt(t/14.82)*100)}%"></i><span class="mono">${t} s</span></div>`).join('');
+  const bx=$('#bench').closest('.rv');bx.classList.add('rv');
+})();
+
+/* ---------- quiz ---------- */
+(()=>{
+  const Q=[
+   ['Na AVL, qual é o fator de balanceamento (FB) de um nó?',['altura(direita) + altura(esquerda)','altura(esquerda) − altura(direita)','número de filhos','profundidade do nó'],1,'FB = h(esq) − h(dir). Valores válidos: −1, 0, +1.'],
+   ['Um nó tem FB = +2 e seu filho esquerdo tem FB = +1. Qual rotação?',['RSE','RDE','RSD','RDD'],2,'Sinais iguais → simples. +2 é pendência à esquerda → rotação simples à direita (RSD).'],
+   ['Nó com FB = −2 e filho direito com FB = +1. Qual rotação?',['RSD','RDE','RSE','RDD'],1,'Sinais opostos → dupla. Primeiro RSD no filho, depois RSE no nó: RDE.'],
+   ['Inserindo 10, 20, 30 numa AVL vazia, qual é a raiz final?',['10','20','30','Não muda'],1,'FB(10) = −2 → RSE. O 20 sobe e vira a raiz, com 10 e 30 como filhos.'],
+   ['Quantas rotações, no máximo, uma inserção causa numa AVL?',['Nenhuma','1 (simples ou dupla)','log n','n'],1,'Depois da rotação, a altura da subárvore volta ao valor anterior à inserção, então nada mais fica desbalanceado.'],
+   ['E uma remoção?',['No máximo 1','Exatamente 2','Até O(log n), em cascata','Nunca precisa'],2,'Remover pode diminuir a altura da subárvore e propagar o problema para cima.'],
+   ['O percurso em-ordem de uma ABP produz:',['Raiz primeiro','Sequência crescente','Sequência decrescente','Ordem de inserção'],1,'Esquerda (menores), nó, direita (maiores). Sempre crescente.'],
+   ['Remover um nó com dois filhos numa ABP: o que fazer?',['Apagar a subárvore','Trocar pelo antecessor ou sucessor','Promover o filho direito sempre','Reconstruir tudo'],1,'Antecessor = maior da esquerda; sucessor = menor da direita. Mantêm a ordem.'],
+   ['Qual algoritmo é instável?',['Insertion','Merge (com ≤)','Selection','Bubble com >'],2,'O Selection troca elementos distantes: [5a, 5b, 2] vira [2, 5b, 5a].'],
+   ['Melhor caso do Insertion Sort:',['O(n²)','O(n log n)','O(n)','O(1)'],2,'Vetor já ordenado: cada elemento faz só uma comparação.'],
+   ['Pior caso típico do Quicksort:',['Vetor aleatório','Pivô sempre extremo (ex.: vetor ordenado com pivô no fim)','Vetor com repetidos','Vetor pequeno'],1,'Partições de tamanho 0 e n−1 geram O(n²). A mediana de três ajuda.'],
+   ['O Merge Sort usa:',['O(1) de memória extra','O(n) de memória extra','O(log n) sempre','Nenhuma recursão'],1,'A intercalação precisa de vetores auxiliares com total O(n).'],
+  ];
+  const box=$('#quizBox');let right=0,done=0;
+  Q.forEach(([q,opts,ans,exp],qi)=>{
+    const d=document.createElement('div');d.className='q rv';
+    d.innerHTML=`<span class="qn">QUESTÃO ${String(qi+1).padStart(2,'0')}</span><h3>${q}</h3>`;
+    const e=document.createElement('div');e.className='exp';e.innerHTML=exp;
+    opts.forEach((o,i)=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{
+        $$('.opt',d).forEach((x,j)=>{x.disabled=true;if(j===ans)x.classList.add('ok');else if(j===i)x.classList.add('no')});
+        done++;if(i===ans)right++;e.classList.add('on');$('#score').textContent=`Acertos: ${right} / ${done}`;
+      };d.appendChild(b);
+    });
+    d.appendChild(e);box.appendChild(d);
+  });
+})();
+
+/* ---------- checklist ---------- */
+(()=>{
+  const L=[
+   ['NÍVEL 1 · cai com certeza',['Sei calcular o FB de um nó','Sei as 4 rotações e quando usar cada uma','Construo uma AVL inserindo uma lista','Faço pré, em e pós-ordem','Insiro, busco e removo (3 casos) em ABP','Faço teste de mesa de Bubble, Selection e Insertion']],
+   ['NÍVEL 2 · muito provável',['Sei que a ABP é validada globalmente','Conheço as duas convenções de altura','Sei quais algoritmos são estáveis','Sei os melhores e piores casos de cada ordenação','Sei fórmulas: 2^k nós no nível k, 2^(h+1)−1 no total']],
+   ['NÍVEL 3 · para tirar 10',['Entendo por que a referência retorna na inserção em C#','Entendo a intercalação do Merge e o empate com ≤','Sei como a remoção AVL propaga em cascata','Sei a diferença entre as variantes de Quicksort (Lomuto × Hoare)']],
+  ];
+  const root=$('#checks');let saved={};try{saved=JSON.parse(localStorage.getItem('galho')||'{}')}catch{}
+  const all=[];
+  L.forEach(([t,items])=>{
+    const h=document.createElement('div');h.className='tier';h.textContent=t;root.appendChild(h);
+    items.forEach(txt=>{
+      const l=document.createElement('label');l.className='ck';
+      l.innerHTML=`<input type="checkbox"><i>✓</i><span>${txt}</span>`;
+      const i=$('input',l);i.checked=!!saved[txt];all.push([txt,i]);
+      i.onchange=()=>{saved[txt]=i.checked;try{localStorage.setItem('galho',JSON.stringify(saved))}catch{}upd()};
+      root.appendChild(l);
+    });
+  });
+  function upd(){const p=Math.round(all.filter(a=>a[1].checked).length/all.length*100);$('#prog').style.width=p+'%';$('#progT').textContent=p+'% concluído'}
+  upd();
+})();
+
+/* ---------- reveal e nav ---------- */
+(()=>{
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  $$('.rv').forEach(e=>io.observe(e));
+  const links=$$('nav a.l'),secs=links.map(a=>$(a.getAttribute('href')));
+  const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>s&&so.observe(s));
+})();
+
+</script>
+</body>
+</html>
