@@ -1114,5 +1114,98 @@ async function runOps(sim,ops,wait=350){
 })();
 
 </script>
+<style>
+#agFab{position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:24px;background:linear-gradient(135deg,var(--v),var(--c));box-shadow:0 12px 40px rgba(139,123,255,.55);transition:transform .25s,box-shadow .25s}
+#agFab:hover{transform:scale(1.08) rotate(-6deg)}
+#agFab::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--v);opacity:.5;animation:ping 2.4s infinite}
+@keyframes ping{to{transform:scale(1.35);opacity:0}}
+#agBox{position:fixed;right:22px;bottom:94px;z-index:80;width:min(400px,calc(100vw - 28px));height:min(580px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:28px;background:rgba(16,17,27,.86);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 0 0 1px var(--ring);opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:.3s cubic-bezier(.2,.8,.2,1)}
+#agBox.on{opacity:1;transform:none;pointer-events:auto}
+.agh{display:flex;align-items:center;gap:10px;padding:16px 20px;font:700 15px var(--f-head)}
+.agh small{display:block;font:500 12px var(--f-body);color:var(--mute)}
+.agh .sp{flex:1}
+.agh button{background:rgba(255,255,255,.07);border:0;color:var(--soft);width:32px;height:32px;border-radius:50%;cursor:pointer}
+.agh button:hover{background:rgba(255,255,255,.15);color:#fff}
+#agMsgs{flex:1;overflow:auto;padding:4px 18px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.am{max-width:88%;padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.55;animation:slide .35s both}
+.am.bot{background:rgba(255,255,255,.06);color:var(--soft);border-bottom-left-radius:6px}
+.am.me{align-self:flex-end;background:linear-gradient(120deg,var(--v),#5b8cff);color:#fff;border-bottom-right-radius:6px}
+.am a{color:var(--c)}
+#agSug{display:flex;gap:6px;flex-wrap:wrap;padding:8px 18px 0}
+.agf{display:flex;gap:8px;padding:14px 16px 16px}
+.agf input{flex:1;width:auto;font-size:14px}
+</style>
+<button id="agFab" aria-label="Abrir tutor">✦</button>
+<div id="agBox" role="dialog" aria-label="Tutor de estudo">
+  <div class="agh"><span style="color:var(--c)">✦</span><div>Tutor Galho<small id="agMode">Modo offline · matéria da prova</small></div><span class="sp"></span><button id="agKey" title="Conectar IA (chave de API)">⚙</button><button id="agX" aria-label="Fechar">✕</button></div>
+  <div id="agMsgs"></div>
+  <div id="agSug"></div>
+  <form class="agf" id="agForm"><input type="text" id="agIn" placeholder="Pergunte sobre AVL, rotações, ordenação…" autocomplete="off"><button class="btn pri sm" type="submit">Enviar</button></form>
+</div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const KB=[
+ [['fb','fator','balanceamento','equilibrio'],'<b>FB = altura(esquerda) − altura(direita)</b>. Só pode ser −1, 0 ou +1. Positivo: pende para a esquerda. Negativo: pende para a direita. Se chegar a ±2, precisa rotacionar.'],
+ [['avl','que e','o que'],'AVL é uma árvore de busca que se auto-equilibra: em todo nó, as alturas das subárvores diferem no máximo 1. Assim a busca custa sempre <b>log n</b>, nunca vira uma fila (n).'],
+ [['rotacao','rotacoes','quando','qual rotacao','decidir'],'Olhe o sinal do nó crítico e do filho:<br>• +2 e filho +1/0 → <b>RSD</b><br>• −2 e filho −1/0 → <b>RSE</b><br>• +2 e filho −1 → <b>RDD</b> (RSE no filho, depois RSD)<br>• −2 e filho +1 → <b>RDE</b> (RSD no filho, depois RSE)<br>Sinais iguais = simples; diferentes = dupla.'],
+ [['rsd','direita simples','ll'],'<b>RSD</b> (esq-esq): o filho esquerdo sobe, o nó desce para a direita dele, e o filho direito do filho vira filho esquerdo do nó. Ex.: inserir 30, 20, 10 → raiz 20.'],
+ [['rse','esquerda simples','rr'],'<b>RSE</b> (dir-dir): espelho da RSD. O filho direito sobe. Ex.: inserir 10, 20, 30 → raiz 20.'],
+ [['rdd','lr','dupla direita'],'<b>RDD</b> (esq-dir): RSE no filho esquerdo e depois RSD no nó crítico. Ex.: inserir 30, 10, 20 → raiz 20.'],
+ [['rde','rl','dupla esquerda'],'<b>RDE</b> (dir-esq): RSD no filho direito e depois RSE no nó crítico. Ex.: inserir 10, 30, 20 → raiz 20.'],
+ [['no critico','critico'],'Nó crítico = o nó desbalanceado (FB ±2) <b>mais fundo</b>, olhando no caminho de volta até a raiz.'],
+ [['remocao avl','remover avl','cascata'],'Na inserção há no máximo <b>1 rotação</b>. Na remoção pode haver várias, em cascata, até O(log n). Se o filho tem FB = 0 na remoção, use rotação <b>simples</b>.'],
+ [['f6','10,20,30,40,50,25','exercicio'],'F.6: 10,20,30 → RSE (raiz 20). 40,50 → RSE em 30. 25 → RDE no 20. Raiz final <b>30</b>: esquerda 20 (10, 25), direita 40 (filho 50).'],
+ [['altura','nivel'],'A apostila conta <b>arestas</b> (folha = 0, vazia = −1). A lista conta <b>níveis</b> (folha = 1, vazia = 0). O FB é igual nas duas.'],
+ [['abp','busca binaria','arvore binaria de busca'],'ABP: esquerda &lt; nó &lt; direita, sem repetidos, vale <b>globalmente</b> (não só pai-filho). Custo Θ(h): log n se balanceada, n se degenerada.'],
+ [['percurso','pre','em ordem','pos','em-ordem'],'<b>Pré</b> (VED): nó, esq, dir. <b>Em-ordem</b> (EVD): esq, nó, dir — em ABP sai crescente. <b>Pós</b> (EDV): esq, dir, nó — a raiz é a última.'],
+ [['remover','remocao','excluir'],'Remoção em ABP: <b>folha</b> remove; <b>1 filho</b> o pai adota o neto; <b>2 filhos</b> troca pelo antecessor (maior da esquerda) ou sucessor (menor da direita).'],
+ [['estavel','estabilidade'],'Estável = iguais mantêm a ordem original. Estáveis: Bubble (com &gt;), Insertion, Merge (com ≤). Instáveis: Selection e Quick.'],
+ [['bubble','bolha'],'Bubble: compara vizinhos e empurra o maior ao fim. Otimizado (flag houveTroca): O(n) no melhor caso, O(n²) no pior. Vetor 101,115,30,63,47,20: 15 comparações, 12 trocas.'],
+ [['selection','selecao'],'Selection: acha o menor do restante e põe na posição. Sempre n(n−1)/2 comparações, no máximo n−1 trocas. Instável. No vetor padrão: 15 comparações, 4 trocas.'],
+ [['insertion','insercao'],'Insertion: insere cada elemento no trecho ordenado deslocando os maiores. Estável, O(n) no melhor caso, O(n²) no pior.'],
+ [['merge','intercalacao'],'Merge: divide ao meio, ordena e intercala. Θ(n log n) sempre, O(n) de memória extra, estável com ≤.'],
+ [['quick','pivo'],'Quick: escolhe pivô, separa menores/maiores, recursão. Médio O(n log n), pior O(n²) com pivô extremo. Instável, in-place. Mediana de três ajuda.'],
+ [['complexidade','melhor caso','pior caso','tabela'],'Bubble*: n / n². Selection: n² / n². Insertion: n / n². Merge: n log n sempre. Quick: n log n / n². (*Bubble otimizado.)'],
+ [['formula','nos no nivel','maximo de nos'],'Máx. 2^k nós no nível k; máx. 2^(h+1)−1 nós com altura h (arestas); altura mínima ⌊log₂ n⌋; N nós têm N+1 referências nulas.'],
+ [['prova','cai','prioridade','estudar'],'Prioridade: (1) montar AVL inserindo lista, (2) identificar rotações, (3) ABP: inserir/remover/percursos, (4) teste de mesa de ordenação. Depois: estabilidade, casos extremos.']
+];
+const SUG=['Quando uso cada rotação?','O que é FB?','Explica o nó crítico','Quais ordenações são estáveis?','O que mais cai na prova?'];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const msgs=$('#agMsgs');
+function add(t,who,html){const d=document.createElement('div');d.className='am '+who;if(html)d.innerHTML=t;else d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function offline(q){
+  const n=norm(q);let best=null,sc=0;
+  for(const [keys,ans] of KB){let s=0;for(const k of keys)if(n.includes(norm(k)))s+=k.length;if(s>sc){sc=s;best=ans}}
+  return best||'Não achei isso no meu material offline. Tente perguntar sobre: FB, rotações, nó crítico, ABP, percursos, remoção, estabilidade ou um algoritmo de ordenação. Ou conecte uma IA real no ⚙.';
+}
+const SYS='Você é um tutor paciente de Algoritmos e Estruturas de Dados para uma estudante leiga com prova amanhã. Responda em português do Brasil, curto e didático, com exemplos pequenos. Foco: árvores AVL (FB = h(esq) − h(dir), rotações RSD/RSE/RDD/RDE), ABP (percursos, remoção em 3 casos), ordenação (Bubble, Selection, Insertion, Merge, Quick; estabilidade; complexidade).';
+let hist=[];
+async function ask(q){
+  add(q,'me');
+  const key=localStorage.getItem('galhoKey');
+  if(!key){setTimeout(()=>add(offline(q),'bot',true),350);return}
+  const w=add('Pensando…','bot');
+  hist.push({role:'user',content:q});
+  try{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:SYS},...hist.slice(-10)]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    const a=j.choices[0].message.content;hist.push({role:'assistant',content:a});w.textContent=a;
+  }catch(e){w.innerHTML=offline(q)+'<br><small style="color:var(--mute)">(IA indisponível: '+String(e.message).replace(/</g,'&lt;')+'. Usei o modo offline.)</small>'}
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function mode(){$('#agMode').textContent=localStorage.getItem('galhoKey')?'IA conectada (GPT)':'Modo offline · matéria da prova'}
+$('#agFab').onclick=()=>$('#agBox').classList.toggle('on');
+$('#agX').onclick=()=>$('#agBox').classList.remove('on');
+$('#agKey').onclick=()=>{
+  const k=prompt('Cole sua chave de API da OpenAI para ativar a IA completa (fica salva só neste navegador). Deixe vazio para voltar ao modo offline.',localStorage.getItem('galhoKey')||'');
+  if(k===null)return;k.trim()?localStorage.setItem('galhoKey',k.trim()):localStorage.removeItem('galhoKey');hist=[];mode();
+  add(k.trim()?'IA conectada! Agora respondo qualquer pergunta.':'Voltei ao modo offline.','bot');
+};
+$('#agForm').onsubmit=e=>{e.preventDefault();const v=$('#agIn').value.trim();if(!v)return;$('#agIn').value='';ask(v)};
+SUG.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>ask(s);$('#agSug').appendChild(b)});
+add('Oi! Sou seu tutor de estudo ✦ Pergunte qualquer coisa sobre AVL, ABP ou ordenação.','bot');mode();
+})();
+</script>
 </body>
 </html>
