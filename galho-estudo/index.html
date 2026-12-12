@@ -234,6 +234,7 @@ footer{padding:60px 0 90px;text-align:center;color:var(--mute);font-size:14px}
   <a class="l" href="#abp">ABP</a>
   <a class="l" href="#ordenacao">Ordenação</a>
   <a class="l" href="#quiz">Quiz</a>
+  <a class="l" href="#reav">Reavaliação</a>
   <a class="l" href="#revisao">Revisão</a>
 </nav>
 
@@ -559,6 +560,236 @@ footer{padding:60px 0 90px;text-align:center;color:var(--mute);font-size:14px}
     </div>
   </div>
 </section>
+
+<!-- REAVALIAÇÃO -->
+<section id="reav">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="num">★</div><h2>Reavaliação: P1 + P2 + AVL</h2><p>A prova pode cobrar tudo. Para 13/25 você não precisa gabaritar: precisa garantir os pontos "fáceis" (V/F, saída de código, contas) e não repetir os erros das provas passadas.</p></div>
+
+    <div class="callout blue rv" style="max-width:820px"><b>Plano de 13/25:</b> V/F e múltipla escolha costumam valer a maior parte dos pontos. (1) Acerte os V/F de assintótica e coleções (seção A e B). (2) Treine rastrear recursão no papel (C). (3) Ponteiros de lista: desenhe antes de escrever (D). (4) AVL você já domina (13,5): só revise rotações. Use o simulado no final.</div>
+
+    <div class="prose rv" style="margin-top:60px;max-width:860px">
+
+      <h3>A · Notação assintótica (O, Ω, Θ)</h3>
+      <p><b>Ideia:</b> ignorar constantes e termos pequenos e olhar só como a função <i>cresce</i> quando n fica enorme.</p>
+      <div class="rule">f(n) = O(g) → f ≤ c·g (teto) &nbsp;|&nbsp; Ω(g) → f ≥ c·g (piso) &nbsp;|&nbsp; Θ(g) → os dois (c₁·g ≤ f ≤ c₂·g)</div>
+      <p><b>Regras que respondem 80% dos V/F:</b></p>
+      <ul style="margin:0 0 14px 22px">
+        <li><b>Θ(g) ⇒ O(g) e Ω(g)</b> (Θ é os dois juntos). Verdadeiro.</li>
+        <li><b>O(g) sozinho não implica Ω(g).</b> E <b>Ω(n²) NÃO implica O(n²)</b> (n³ é Ω(n²) mas não O(n²)). Falso.</li>
+        <li>f = O(n²) ⇒ também f = O(n³), O(2ⁿ)… (teto maior ainda é teto). Verdadeiro.</li>
+        <li>3n² + 100n = <b>Θ(n²)</b> (pega o termo dominante, descarta constante). Verdadeiro.</li>
+        <li>lg(n²) = 2·lg n = <b>Θ(lg n)</b>. Verdadeiro.</li>
+        <li>Constantes são ignoradas porque <b>não mudam a taxa de crescimento</b>.</li>
+        <li>Achar o máximo em vetor desordenado: <b>O(n)</b> (tem que olhar todos). Não é O(log n).</li>
+        <li>Ordem de crescimento: <code>1 &lt; lg n &lt; n &lt; n lg n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!</code></li>
+      </ul>
+
+      <h3>Contando laços</h3>
+      <pre>for (i=0; i&lt;n; i++)            → n vezes     = Θ(n)
+for (i=0; i&lt;n; i++)
+  for (j=0; j&lt;n; j++)        → n·n vezes   = Θ(n²)   (n=16 → 256)
+for (i=1; i&lt;n; i*=2)           → lg n vezes  = Θ(lg n)  (dobra)
+for (i=n; i&gt;1; i/=2)           → lg n vezes  = Θ(lg n)  (metade)
+for (i=0; i&lt;n; i+=2)           → n/2 vezes   = Θ(n)     (constante some)</pre>
+      <p><b>Armadilha:</b> "n/2 execuções" continua Θ(n). "Divide por 2 a cada volta" é que dá lg n.</p>
+
+      <h3>Método dos 6 passos (prova formal do professor)</h3>
+      <ol style="margin:0 0 14px 22px">
+        <li>Identifique f(n) e g(n).</li>
+        <li>Escolha c (ou c₁ e c₂). <b>O:</b> c maior que o coeficiente dominante. <b>Ω:</b> c menor ou igual (se houver termo negativo, use menor: ½, ¼). <b>Θ:</b> c₁ de Ω e c₂ de O.</li>
+        <li>Escreva a inequação (f ≤ c·g para O; f ≥ c·g para Ω).</li>
+        <li>Teste n = 1, 2, 3, … marcando Verdadeiro/Falso.</li>
+        <li>n₀ = o menor inteiro a partir do qual <b>fica sempre verdadeiro</b>. (Em Θ, n₀ = o maior dos dois.)</li>
+        <li>Frase final: "Logo, f(n) = O(g(n)) com c = … e n₀ = …".</li>
+      </ol>
+      <p><b>Atalho algébrico:</b> passe tudo para um lado. Ex.: n²+20 ≤ 2n² ⇒ 20 ≤ n² ⇒ n ≥ 4,47 ⇒ <b>n₀ = 5</b>.</p>
+
+      <details><summary>Tabela dos exercícios da lista, já resolvidos</summary><div class="ans">
+        <p><code>n²+20 = O(n²)</code>: c=2 → n² ≥ 20 → <b>n₀=5</b></p>
+        <p><code>3n+8 = O(n)</code>: c=4 → n ≥ 8 → <b>n₀=8</b></p>
+        <p><code>n³+100 = O(n³)</code>: c=2 → n³ ≥ 100 → <b>n₀=5</b></p>
+        <p><code>5n lg n + n = O(n lg n)</code>: c=6 → n ≤ n lg n → lg n ≥ 1 → <b>n₀=2</b></p>
+        <p><code>2n−6 = Ω(n)</code>: c=1 → n ≥ 6 → <b>n₀=6</b></p>
+        <p><code>n²−5n = Ω(n²)</code>: c=½ → n²/2 ≥ 5n → n ≥ 10 → <b>n₀=10</b></p>
+        <p><code>n²−3n+2 = Ω(n²)</code>: c=½ → n²−6n+4 ≥ 0 → <b>n₀=6</b></p>
+        <p><code>2n³+lg n = Ω(n³)</code>: c=2 → lg n ≥ 0 sempre → <b>n₀=1</b></p>
+        <p><code>n lg n − n = Ω(n lg n)</code>: c=½ → lg n ≥ 2 → <b>n₀=4</b></p>
+        <p><code>3n²+2n+1 = Θ(n²)</code>: c₁=3 (vale n≥1), c₂=4 → 2n+1 ≤ n² → n ≥ 3 → <b>n₀=3</b></p>
+        <p><code>2n²+3n+5</code> entre 2n² e 3n²: piso sempre vale; teto: n²−3n−5 ≥ 0 → n=4 falha (−1), n=5 vale (5) → <b>n₀=5</b>. (Foi a Q4 da P1.)</p>
+      </div></details>
+
+      <div class="callout" style="margin-top:20px"><b>Calculadora de n₀</b> — treine conferindo suas contas. f(n) = a·n² + b·n + c ; g(n) = n² ; escolha a constante k.
+        <div id="n0calc" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-family:var(--f-mono);font-size:14px">
+          <label>a <input id="n0a" type="number" value="2" style="width:64px"></label>
+          <label>b <input id="n0b" type="number" value="3" style="width:64px"></label>
+          <label>c <input id="n0c" type="number" value="5" style="width:64px"></label>
+          <label>k <input id="n0k" type="number" value="3" step="0.25" style="width:70px"></label>
+          <select id="n0t"><option value="O">f ≤ k·n² (O)</option><option value="W">f ≥ k·n² (Ω)</option></select>
+          <button class="btn pri sm" id="n0go" type="button">Calcular</button>
+        </div>
+        <div id="n0out" style="margin-top:12px;font-family:var(--f-mono);font-size:14px;line-height:1.8"></div>
+      </div>
+
+      <h3>B · Coleções do C#</h3>
+      <ul style="margin:0 0 14px 22px">
+        <li><b>Stack (pilha, LIFO):</b> Push empilha, Pop desempilha o <b>topo</b>, Peek só olha. <b>foreach percorre do topo para a base</b>: Push 1,2,3 → escreve <code>3 2 1</code>.</li>
+        <li><b>Queue (fila, FIFO):</b> Enqueue entra no fim, Dequeue sai da <b>frente</b>. foreach vai da frente para trás: Enqueue 1,2,3 → <code>1 2 3</code>.</li>
+        <li><b>List&lt;T&gt;:</b> acesso por posição (L[i]). <code>Insert(i, x)</code> coloca em i empurrando o resto; <code>RemoveAt(i)</code> remove por posição; <code>Remove(x)</code> remove a 1ª ocorrência do valor; <code>IndexOf(x)</code> dá a posição (−1 se não achar).</li>
+        <li><b>Dictionary&lt;K,V&gt;:</b> chave → valor (matrícula→nota, contar palavras).</li>
+        <li><b>Qual estrutura?</b> desfazer (Ctrl+Z) = <b>Pilha</b> · fila da impressora = <b>Fila</b> · nota por matrícula = <b>Dicionário</b> · item por posição = <b>Lista</b>.</li>
+        <li><b>Remover dentro de foreach</b> lança exceção (InvalidOperationException).</li>
+        <li><code>S.Push(S.Pop())</code> não muda nada (tira o topo e põe de volta). Já <code>Q.Enqueue(Q.Dequeue())</code> manda a frente pro fim: a <b>ordem muda</b> (com 2+ elementos).</li>
+      </ul>
+
+      <details><summary>Receitas que já caíram (decore o esqueleto)</summary><div class="ans">
+        <p><b>Copiar uma Stack mantendo a original</b> (precisa de uma pilha auxiliar, pois copiar direto inverte):</p>
+<pre>while (origem.Count &gt; 0) aux.Push(origem.Pop());   // aux fica invertida
+while (aux.Count &gt; 0) { x = aux.Pop(); origem.Push(x); copia.Push(x); }</pre>
+        <p><b>Inverter Queue recursivamente:</b></p>
+<pre>void Inverte(Queue&lt;T&gt; q) {
+  if (q.Count == 0) return;     // caso base
+  T x = q.Dequeue();            // tira o da frente
+  Inverte(q);                   // inverte o resto
+  q.Enqueue(x);                 // o primeiro vira o último
+}</pre>
+        <p><b>Remover negativos de uma List:</b> percorra <b>de trás para frente</b>, senão RemoveAt faz os elementos andarem e você pula um.</p>
+<pre>for (int i = L.Count - 1; i &gt;= 0; i--)
+  if (L[i] &lt; 0) L.RemoveAt(i);</pre>
+        <p><b>Posições pares da fila numa Stack (fila inalterada):</b> percorra a fila com Count voltas, Dequeue + Enqueue de cada um (para a fila voltar igual); se a posição for par, também dê Push na pilha.</p>
+      </div></details>
+
+      <h3>C · Recursão: como rastrear</h3>
+      <p>Toda recursão tem <b>caso base</b> (para) e <b>chamada recursiva</b> (reduz o problema). Sem alcançar o caso base → <b>estouro de pilha (stack overflow)</b>. Cada chamada tem seu <b>próprio registro de ativação</b> (suas próprias variáveis) — por isso "todas compartilham as mesmas variáveis" é FALSO.</p>
+      <p><b>Regra de ouro da ordem de saída:</b></p>
+<pre>void F(int n) {                void G(int n) {
+  if (n == 0) return;            if (n == 0) return;
+  print(n);   // ANTES            G(n-1);
+  F(n-1);                         print(n);   // DEPOIS
+}                              }
+F(3) → 3 2 1                   G(3) → 1 2 3</pre>
+      <p>Imprimir <b>antes</b> da chamada: sai na ordem de ida. Imprimir <b>depois</b>: sai na ordem de volta (invertida). Erro clássico seu na P2.</p>
+      <details><summary>As recursões clássicas</summary><div class="ans">
+        <p><b>Soma dos dígitos:</b> <code>F(n) = n==0 ? 0 : n%10 + F(n/10)</code>. F(4073) = 3+7+0+4 = <b>14</b>.</p>
+        <p><b>Fibonacci:</b> <code>F(n) = F(n-1) + F(n-2)</code>, F(0)=0, F(1)=1 → 0,1,1,2,3,5,8. F(6) = <b>8</b>.</p>
+        <p><b>Exponenciação rápida:</b> <code>F4(x,y): y==0 → 1; t = F4(x, y/2); y par → t·t; y ímpar → x·t·t</code>. F4(2,5): F4(2,2): F4(2,1): F4(2,0)=1 → F4(2,1)=2·1·1=2 → F4(2,2)=2·2=4 → F4(2,5)=2·4·4 = <b>32</b>. Custo Θ(lg y).</p>
+        <p><b>Recursão não é sempre mais eficiente</b> que laço (costuma gastar mais memória). Fibonacci recursivo ingênuo é exponencial.</p>
+        <p><b>Dica de prova:</b> monte uma tabela com cada chamada, o que ela faz antes/depois, e o retorno. Resolva de baixo (caso base) para cima.</p>
+      </div></details>
+
+      <h3>D · Listas, pilhas e filas encadeadas (com célula cabeça)</h3>
+      <p>Cada <b>célula</b> tem <code>Item</code> e <code>Prox</code> (na dupla, também <code>Ant</code>). Nas suas classes há uma <b>célula cabeça</b> vazia no início: <code>Primeira</code> aponta para ela, e o 1º elemento de verdade é <code>Primeira.Prox</code>. Lista vazia: <code>Primeira == Ultima</code>.</p>
+      <ul style="margin:0 0 14px 22px">
+        <li><b>CPilha:</b> <code>Topo</code>. Empilha cria célula antes do topo. <code>Peek</code> = item do topo (<code>Topo.Prox.Item</code> se houver cabeça).</li>
+        <li><b>CFila:</b> <code>Frente</code> (cabeça) e <code>Tras</code>. Enfileira no <code>Tras</code>; <code>Peek</code> = <code>Frente.Prox.Item</code> (o <b>primeiro depois da cabeça</b>, não a cabeça!).</li>
+        <li><b>Custos:</b> inserir/remover no fim com <code>Ultima</code> = O(1). Achar uma posição qualquer = O(n). Remover na lista dupla sabendo a célula = O(1), mas procurar o valor = O(n).</li>
+      </ul>
+      <p><b>Método infalível:</b> desenhe as setas, e <b>ligue a nova célula primeiro, mexa nas existentes depois</b> (senão perde o resto da lista).</p>
+      <details><summary>InsereDepoisDe (lista simples) — onde você errou na P2</summary><div class="ans">
+<pre>CCelula&lt;T&gt; aux = /* célula que contém 'existente' */;
+CCelula&lt;T&gt; nova = new CCelula&lt;T&gt;(novo);   // cria a célula nova
+nova.Prox = aux.Prox;                      // 1º: nova aponta para o resto
+aux.Prox  = nova;                          // 2º: anterior aponta para nova
+if (aux == Ultima) Ultima = nova;          // se inseriu no fim, atualiza Ultima
+Qtde++;</pre>
+        <p>Erros do seu gabarito: escrever <code>novo = existente.Prox</code> (atribui o valor, não liga células) e esquecer de atualizar <code>Ultima</code>.</p>
+      </div></details>
+      <details><summary>RemovePenultimo (lista dupla)</summary><div class="ans">
+<pre>CCelulaDup&lt;T&gt; pen = Ultima.Ant;     // penúltima
+pen.Ant.Prox = Ultima;               // quem vem antes dela aponta p/ Ultima
+Ultima.Ant   = pen.Ant;              // Ultima aponta de volta para essa
+Qtde--;</pre>
+        <p>Dupla = sempre arrumar <b>os dois sentidos</b> (Prox e Ant). Remover = "puxar" os vizinhos um para o outro.</p>
+      </div></details>
+      <details><summary>"Mistério" que percorre a lista dupla de trás pra frente</summary><div class="ans">
+        <p>Começa em <code>Ultima</code>, anda com <code>Ant</code> e decrementa a posição → devolve a posição da <b>última</b> ocorrência do valor. Se percorresse de <code>Primeira.Prox</code> com <code>Prox</code>, seria a primeira.</p>
+        <p>Fila "Mistério" recursivo (Desenfileira → recursão → Enfileira) = <b>inverte</b> a fila, igual ao InverteQueue.</p>
+      </div></details>
+
+      <h3>E · AVL em 30 segundos (já é seu forte)</h3>
+      <div class="rule">FB = h(esq) − h(dir) · +2 e filho +1/0 → RSD · −2 e filho −1/0 → RSE · +2 e filho −1 → RDD · −2 e filho +1 → RDE</div>
+      <p>Joelho (zigue-zague) = rotação dupla; reta = simples. Na inserção: no máximo 1 rotação. Altura de AVL é O(log n); busca/inserção/remoção O(log n).</p>
+    </div>
+
+    <div class="sec-head rv" style="margin-top:80px"><div class="num">✓</div><h2>Simulado V/F</h2><p>Estilo da P1/P2. Clique em V ou F. Explicação logo depois.</p></div>
+    <div class="qwrap" id="vfBox"></div>
+    <div class="score" id="vfScore">Acertos: 0 / 0</div>
+
+    <div class="prose rv" style="margin-top:80px;max-width:860px">
+      <h3>Seus erros anteriores (não repita!)</h3>
+      <ul style="margin:0 0 14px 22px">
+        <li>Marcou <b>falso</b> em Θ(g) ⇒ Ω(g) e em 3n²+100n = Θ(n²): ambos <b>verdadeiros</b>.</li>
+        <li>Marcou verdadeiro em "Ω(n²) ⇒ O(n²)": <b>falso</b>.</li>
+        <li>Contagem de laço aninhado: n² (não 2n, não 32).</li>
+        <li>foreach em Stack: topo→base.</li>
+        <li>Ordem de impressão em recursão (antes × depois da chamada).</li>
+        <li>Lista encadeada: ligar célula nova (<code>nova.Prox = aux.Prox; aux.Prox = nova;</code>) e atualizar Ultima.</li>
+        <li>RemoveAt em laço crescente pula elementos.</li>
+      </ul>
+      <h3>Estratégia no dia</h3>
+      <ol style="margin:0 0 14px 22px">
+        <li>Comece pelas questões de V/F e múltipla escolha (pontos rápidos). Em dúvida, aplique as regras da seção A.</li>
+        <li>Questões de código: faça <b>teste de mesa</b> (tabela com variáveis a cada passo).</li>
+        <li>Questões de implementação: escreva o <b>esqueleto certo</b> (caso base, laço, ligação) mesmo sem terminar: dá nota parcial.</li>
+        <li>Não deixe nada em branco.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+$('#n0go').onclick=()=>{
+  const a=+$('#n0a').value,b=+$('#n0b').value,c=+$('#n0c').value,k=+$('#n0k').value,t=$('#n0t').value;
+  const ok=n=>{const f=a*n*n+b*n+c,g=k*n*n;return t==='O'?f<=g:f>=g};
+  let rows='',n0=null;
+  for(let n=1;n<=3000;n++){if(ok(n)){let all=true;for(let m=n;m<=n+3000;m++)if(!ok(m)){all=false;break}if(all){n0=n;break}}}
+  if(n0===null){$('#n0out').innerHTML='<span style="color:var(--r)">Nenhum n₀ encontrado: tente outro k (O: k maior que a; Ω: k menor ou igual a a).</span>';return}
+  for(let n=Math.max(1,n0-3);n<=n0+2;n++){const f=a*n*n+b*n+c,g=k*n*n;rows+=`n=${n}: f=${f}  ${t==='O'?'≤':'≥'}  ${+g.toFixed(2)} → ${ok(n)?'<span style="color:var(--m)">V</span>':'<span style="color:var(--r)">F</span>'}<br>`}
+  $('#n0out').innerHTML=rows+`<b>n₀ = ${n0}</b>`;
+};
+const VF=[
+ ['Se Θ(g(n)) vale para f, então f = Ω(g(n)).',1,'Θ é O e Ω ao mesmo tempo.'],
+ ['Se f = Ω(n²), então f = O(n²).',0,'Ω é só piso. n³ é Ω(n²) mas não O(n²).'],
+ ['3n² + 100n = Θ(n²).',1,'Termo dominante n², constantes somem.'],
+ ['f = O(n²) implica f = O(n³).',1,'Um teto maior ainda é teto.'],
+ ['lg(n²) = Θ(lg n).',1,'lg(n²) = 2·lg n; constante some.'],
+ ['for (i=n; i>1; i=i/2) executa Θ(n) vezes.',0,'Dividir por 2 a cada volta dá Θ(lg n).'],
+ ['Achar o maior valor num vetor desordenado é O(log n).',0,'É O(n): precisa olhar todos.'],
+ ['Dois laços for aninhados de 0 a n−1, com n=16, executam o corpo 256 vezes.',1,'16 × 16 = 256.'],
+ ['foreach numa Stack percorre da base para o topo.',0,'Percorre do topo para a base (Push 1,2,3 → 3 2 1).'],
+ ['foreach numa Queue percorre da frente para o fim.',1,'FIFO: ordem de entrada.'],
+ ['Remover elementos dentro de um foreach da própria coleção lança exceção.',1,'InvalidOperationException.'],
+ ['S.Push(S.Pop()) mantém a pilha exatamente igual.',1,'Tira o topo e devolve ao topo.'],
+ ['Q.Enqueue(Q.Dequeue()) mantém a ordem da fila (com 3 elementos).',0,'A frente vai para o fim: a ordem muda.'],
+ ['Se o caso base nunca é alcançado, ocorre estouro de pilha.',1,'Chamadas se acumulam sem parar.'],
+ ['Chamadas recursivas compartilham as mesmas variáveis locais.',0,'Cada chamada tem seu registro de ativação.'],
+ ['Se um método recursivo imprime n DEPOIS da chamada recursiva, F(3) escreve 3 2 1.',0,'Imprime depois → ordem de volta: 1 2 3.'],
+ ['Soma dos dígitos recursiva de 4073 retorna 14.',1,'4+0+7+3 = 14.'],
+ ['Recursão é sempre mais eficiente que laço.',0,'Costuma gastar mais memória e pode ser mais lenta.'],
+ ['Na CFila com célula cabeça, o Peek devolve o item de Frente.Prox.',1,'A cabeça não guarda dado.'],
+ ['Numa lista dupla, remover uma célula exige ajustar só o Prox do anterior.',0,'Também o Ant do seguinte.'],
+ ['Numa AVL, inserir exige no máximo uma rotação (simples ou dupla).',1,'Uma rotação restaura a altura anterior.'],
+ ['Na AVL, FB = +2 no nó e +1 no filho esquerdo pede rotação simples à direita.',1,'Caso esquerda-esquerda (RSD).'],
+ ['Em uma AVL, a busca custa O(n) no pior caso.',0,'A altura é O(log n): busca O(log n).'],
+ ['O em-ordem de uma ABP sai em ordem crescente.',1,'esq < nó < dir.']
+];
+const box=$('#vfBox');let r=0,d=0;
+VF.forEach(([t,ans,ex],i)=>{
+  const q=document.createElement('div');q.className='q';
+  q.innerHTML=`<p style="margin-bottom:12px"><b>${i+1}.</b> ${t}</p><div style="display:flex;gap:10px"><button class="opt" style="width:auto;padding:10px 28px">V</button><button class="opt" style="width:auto;padding:10px 28px">F</button></div><p class="ex" style="display:none;margin-top:8px;color:var(--soft);font-size:15px"></p>`;
+  const bs=[...q.querySelectorAll('.opt')];
+  bs.forEach((b,j)=>b.onclick=()=>{
+    const v=j===0?1:0;bs.forEach(x=>x.disabled=true);
+    bs[ans?0:1].classList.add('ok');if(v!==ans)b.classList.add('no');else r++;
+    d++;$('#vfScore').textContent=`Acertos: ${r} / ${d}`;
+    const e=q.querySelector('.ex');e.style.display='block';e.textContent=(v===ans?'✓ ':'✗ ')+'Resposta: '+(ans?'Verdadeiro':'Falso')+'. '+ex;
+  });
+  box.appendChild(q);
+});
+})();
+</script>
 
 <!-- VIDEOS -->
 <section id="videos">
@@ -1168,6 +1399,10 @@ const KB=[
  [['quick','pivo'],'Quick: escolhe pivô, separa menores/maiores, recursão. Médio O(n log n), pior O(n²) com pivô extremo. Instável, in-place. Mediana de três ajuda.'],
  [['complexidade','melhor caso','pior caso','tabela'],'Bubble*: n / n². Selection: n² / n². Insertion: n / n². Merge: n log n sempre. Quick: n log n / n². (*Bubble otimizado.)'],
  [['formula','nos no nivel','maximo de nos'],'Máx. 2^k nós no nível k; máx. 2^(h+1)−1 nós com altura h (arestas); altura mínima ⌊log₂ n⌋; N nós têm N+1 referências nulas.'],
+ [['assintotica','big o','omega','teta','theta','n0','limite'],'<b>O</b> = teto (f ≤ c·g), <b>Ω</b> = piso (f ≥ c·g), <b>Θ</b> = os dois. Θ implica O e Ω, mas O sozinho não implica Ω. Ache n₀ passando tudo para um lado: n²+20 ≤ 2n² → n ≥ 5. Veja a seção Reavaliação.'],
+ [['recursao','recursivo','caso base'],'Recursão = caso base + chamada que reduz o problema. Imprimir ANTES da chamada: ordem de ida (3 2 1). DEPOIS: ordem de volta (1 2 3). Cada chamada tem seu registro de ativação; sem caso base → stack overflow.'],
+ [['stack','pilha','foreach','queue','fila','lista','list'],'Stack (LIFO): foreach vai do topo à base. Queue (FIFO): da frente ao fim. List: Insert/RemoveAt/IndexOf por posição. Remover em foreach lança exceção. Remover vários numa List: percorra de trás para frente.'],
+ [['encadeada','celula','prox','ultima','cabeca'],'Desenhe as setas. Inserção: <code>nova.Prox = aux.Prox; aux.Prox = nova;</code> e se aux era Ultima, <code>Ultima = nova</code>. Na lista dupla ajuste Prox e Ant. Com célula cabeça, o 1º item é Primeira.Prox.'],
  [['prova','cai','prioridade','estudar'],'Prioridade: (1) montar AVL inserindo lista, (2) identificar rotações, (3) ABP: inserir/remover/percursos, (4) teste de mesa de ordenação. Depois: estabilidade, casos extremos.']
 ];
 const SUG=['Quando uso cada rotação?','O que é FB?','Explica o nó crítico','Quais ordenações são estáveis?','O que mais cai na prova?'];
